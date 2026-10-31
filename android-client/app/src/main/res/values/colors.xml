@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="visitpass_primary">#1B6E4A</color>
+    <color name="visitpass_on_primary">#FFFFFF</color>
+    <color name="visitpass_surface">#FFFFFF</color>
+    <color name="visitpass_on_surface">#1A1C1A</color>
+</resources>
