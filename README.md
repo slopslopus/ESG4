@@ -9,12 +9,12 @@ Backend — разовый снапшот ESG3 main `5007f87` (каталог `b
 ```bash
 cp .env.example .env   # только если .env нет; заполнить секреты
 cd backend && docker compose --env-file ../.env up -d --build --wait
-curl http://localhost:8080/api/actuator/health   # {"status":"UP"}
+curl http://localhost:8080/actuator/health   # {"status":"UP"}
 ```
 
 ## Сборка APK
 
-Требуются JDK 21+ и Android SDK (`ANDROID_HOME=$HOME/Library/Android/sdk`).
+Требуются JDK 17 и Android SDK (`ANDROID_HOME=$HOME/Library/Android/sdk`).
 compileSdk — 36 (API 37 отсутствует в публичном SDK, рулинг плана Task 1).
 
 ```bash
