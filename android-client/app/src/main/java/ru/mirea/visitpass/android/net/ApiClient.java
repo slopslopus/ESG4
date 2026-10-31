@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import java.io.IOException;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
@@ -32,6 +33,7 @@ public final class ApiClient {
                 .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .addInterceptor(new CorrelationIdInterceptor())
                 .addInterceptor(new RequestLogInterceptor())
                 .build();
         VisitPassApi plainApi = new Retrofit.Builder()
@@ -66,6 +68,16 @@ public final class ApiClient {
 
     public VisitPassApi get() {
         return api;
+    }
+
+    static final class CorrelationIdInterceptor implements Interceptor {
+        @Override
+        public Response intercept(Chain chain) throws IOException {
+            okhttp3.Request request = chain.request().newBuilder()
+                    .header("X-Correlation-ID", UUID.randomUUID().toString())
+                    .build();
+            return chain.proceed(request);
+        }
     }
 
     private static final class RequestLogInterceptor implements Interceptor {

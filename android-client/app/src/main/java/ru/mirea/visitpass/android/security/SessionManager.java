@@ -1,5 +1,6 @@
 package ru.mirea.visitpass.android.security;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -26,8 +27,10 @@ public final class SessionManager {
         return INSTANCE;
     }
 
-    public synchronized void setAccess(String token) {
-        accessToken = token;
+    public void setAccess(String token) {
+        synchronized (this) {
+            accessToken = token;
+        }
         fireSessionChanged();
     }
 
@@ -35,8 +38,10 @@ public final class SessionManager {
         return accessToken;
     }
 
-    public synchronized void setUser(UserDto value) {
-        user = value;
+    public void setUser(UserDto value) {
+        synchronized (this) {
+            user = value;
+        }
         fireSessionChanged();
     }
 
@@ -44,9 +49,11 @@ public final class SessionManager {
         return user;
     }
 
-    public synchronized void wipe() {
-        accessToken = null;
-        user = null;
+    public void wipe() {
+        synchronized (this) {
+            accessToken = null;
+            user = null;
+        }
         fireLoggedOut();
     }
 
@@ -59,13 +66,13 @@ public final class SessionManager {
     }
 
     private void fireSessionChanged() {
-        for (Listener listener : listeners) {
+        for (Listener listener : new ArrayList<>(listeners)) {
             listener.onSessionChanged();
         }
     }
 
     private void fireLoggedOut() {
-        for (Listener listener : listeners) {
+        for (Listener listener : new ArrayList<>(listeners)) {
             listener.onLoggedOut();
         }
     }

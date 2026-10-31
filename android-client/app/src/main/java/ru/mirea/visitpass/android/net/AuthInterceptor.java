@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.net;
 
 import java.io.IOException;
-import java.util.UUID;
 
 import okhttp3.Interceptor;
 import okhttp3.Request;
@@ -19,16 +18,16 @@ public class AuthInterceptor implements Interceptor {
     @Override
     public Response intercept(Chain chain) throws IOException {
         Request original = chain.request();
-        String path = original.url().encodedPath();
-        Request.Builder builder = original.newBuilder()
-                .header("X-Correlation-ID", UUID.randomUUID().toString());
-        if (!isAuthPath(path)) {
-            String access = sessions.getAccess();
-            if (access != null) {
-                builder.header("Authorization", "Bearer " + access);
-            }
+        if (isAuthPath(original.url().encodedPath())) {
+            return chain.proceed(original);
         }
-        return chain.proceed(builder.build());
+        String access = sessions.getAccess();
+        if (access == null) {
+            return chain.proceed(original);
+        }
+        return chain.proceed(original.newBuilder()
+                .header("Authorization", "Bearer " + access)
+                .build());
     }
 
     private static boolean isAuthPath(String path) {

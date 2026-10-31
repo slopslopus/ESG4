@@ -37,8 +37,12 @@ public class RefreshAuthenticator implements Authenticator {
         }
         String requestToken = bearerOf(response.request());
         if (requestToken != null && !requestToken.equals(sessions.getAccess())) {
+            String current = sessions.getAccess();
+            if (current == null) {
+                return null;
+            }
             return response.request().newBuilder()
-                    .header("Authorization", "Bearer " + sessions.getAccess())
+                    .header("Authorization", "Bearer " + current)
                     .build();
         }
         String refresh;
