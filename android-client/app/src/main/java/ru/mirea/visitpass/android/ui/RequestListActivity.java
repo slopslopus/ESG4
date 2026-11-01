@@ -237,6 +237,12 @@ public class RequestListActivity extends AppCompatActivity
         escort.setChecked(fEscort != null && fEscort);
         risk.setSelection(indexOf(RISK_VALUES, fRisk, 0));
         tag.setText(fTag);
+        if (fMinGuests != null) {
+            minGuests.setText(String.valueOf(fMinGuests));
+        }
+        if (fMaxGuests != null) {
+            maxGuests.setText(String.valueOf(fMaxGuests));
+        }
         archived.setSelection(indexOf(ARCHIVED_VALUES, fArchived, 0));
         sort.setSelection(indexOf(SORT_VALUES, fSort, 0));
         dir.setSelection(indexOf(DIR_VALUES, fDir, 0));
