@@ -51,7 +51,9 @@ public class EmployeeAdapter
         final EmployeeResponse item = items.get(position);
         holder.name.setText(item.fullName != null ? item.fullName : "-");
         String dept = item.department != null ? item.department : "-";
-        String state = item.active ? "Активен" : "Отключён";
+        String state = holder.itemView.getContext().getString(item.active
+                ? R.string.employees_state_active
+                : R.string.employees_state_disabled);
         holder.meta.setText(dept + " · " + item.role + " · " + state);
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override

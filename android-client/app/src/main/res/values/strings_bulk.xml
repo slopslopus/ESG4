@@ -3,6 +3,7 @@
     <string name="bulk_title">Bulk-операция</string>
     <string name="bulk_tag">Тег</string>
     <string name="bulk_run">Выполнить</string>
+    <string name="bulk_close">Закрыть</string>
     <string name="bulk_done_fmt">Успешно %1$d, ошибок %2$d</string>
     <string name="bulk_error_network">Нет соединения</string>
     <string name="bulk_selected_fmt">Выбрано %1$d</string>

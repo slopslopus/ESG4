@@ -13,14 +13,16 @@
     <Spinner
         android:id="@+id/bulk_status"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 
     <EditText
         android:id="@+id/bulk_tag"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/bulk_tag"
-        android:inputType="text" />
+        android:inputType="text"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/bulk_result"
@@ -32,4 +34,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/bulk_run" />
+
+    <Button
+        android:id="@+id/bulk_close"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/bulk_close" />
 </LinearLayout>

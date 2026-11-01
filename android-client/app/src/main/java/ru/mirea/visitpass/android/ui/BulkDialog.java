@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -58,6 +59,7 @@ public class BulkDialog extends DialogFragment {
         final EditText tag = view.findViewById(R.id.bulk_tag);
         final TextView result = view.findViewById(R.id.bulk_result);
         Button run = view.findViewById(R.id.bulk_run);
+        Button close = view.findViewById(R.id.bulk_close);
 
         ArrayAdapter<String> opAdapter = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, OPS);
@@ -70,6 +72,20 @@ public class BulkDialog extends DialogFragment {
         statusAdapter.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item);
         status.setAdapter(statusAdapter);
+
+        updateVisibility(operation.getSelectedItemPosition(), status, tag);
+        operation.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View v,
+                            int position, long id) {
+                        updateVisibility(position, status, tag);
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                });
 
         run.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -93,13 +109,31 @@ public class BulkDialog extends DialogFragment {
             }
         });
 
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (getActivity() instanceof Listener) {
+                    ((Listener) getActivity()).onBulkDone();
+                }
+                dismiss();
+            }
+        });
+
         android.app.AlertDialog dialog =
                 new android.app.AlertDialog.Builder(getContext())
                         .setTitle(R.string.bulk_title)
                         .setView(view)
-                        .setNegativeButton(android.R.string.cancel, null)
                         .create();
         return dialog;
+    }
+
+    private static void updateVisibility(int pos, Spinner status,
+            EditText tag) {
+        String op = OPS[pos];
+        status.setVisibility("SET_STATUS".equals(op)
+                ? View.VISIBLE : View.GONE);
+        tag.setVisibility("ADD_TAG".equals(op) || "REMOVE_TAG".equals(op)
+                ? View.VISIBLE : View.GONE);
     }
 
     private void execute(BulkRequest body, final TextView result) {
@@ -129,9 +163,6 @@ public class BulkDialog extends DialogFragment {
                             }
                         }
                         result.setText(out.toString());
-                        if (getActivity() instanceof Listener) {
-                            ((Listener) getActivity()).onBulkDone();
-                        }
                     }
 
                     @Override

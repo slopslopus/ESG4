@@ -51,6 +51,22 @@ public class RequestCardActivity extends AppCompatActivity
         editButton = findViewById(R.id.card_edit);
         archiveButton = findViewById(R.id.card_archive);
 
+        editButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(RequestCardActivity.this,
+                        RequestFormActivity.class);
+                intent.putExtra(RequestListActivity.EXTRA_REQUEST_ID,
+                        requestId);
+                startActivity(intent);
+            }
+        });
+        archiveButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleArchive();
+            }
+        });
         permanentButton = findViewById(R.id.card_permanent);
         permanentButton.setOnClickListener(new View.OnClickListener() {
             @Override

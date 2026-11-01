@@ -265,6 +265,7 @@ public class RequestListActivity extends AppCompatActivity
                 }
                 Page<RequestResponse> data = response.body();
                 totalPages = Math.max(1, data.totalPages);
+                totalElements = data.totalElements;
                 adapter.setItems(data.content);
                 if (!adapter.isSelectionMode()) {
                     renderSelectionBar();
