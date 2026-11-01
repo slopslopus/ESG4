@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="requests_prev">‹</string>
+    <string name="requests_next">›</string>
+    <string name="requests_page_empty">Стр. 1/1, всего 0</string>
+    <string name="requests_page_fmt">Стр. %1$d/%2$d, всего %3$d</string>
+    <string name="requests_risk_note">при фильтре по риску всего показано на странице</string>
+    <string name="requests_filter">Фильтр</string>
+    <string name="requests_csv">CSV</string>
+    <string name="requests_create">Создать</string>
+    <string name="requests_csv_soon">Скоро — Task 7</string>
+    <string name="requests_error_network">Нет соединения</string>
+    <string name="requests_filter_title">Фильтр заявок</string>
+    <string name="requests_filter_apply">Применить</string>
+    <string name="requests_filter_reset">Сброс</string>
+    <string name="filter_q">Поиск</string>
+    <string name="filter_escort">С сопровождением</string>
+    <string name="filter_tag">Тег</string>
+    <string name="filter_min_guests">Гостей от</string>
+    <string name="filter_max_guests">Гостей до</string>
+    <string name="card_edit">Правка</string>
+    <string name="card_archive">Архив</string>
+    <string name="card_restore">Восстановить</string>
+    <string name="card_error_network">Нет соединения</string>
+    <string name="card_stale_title">Запись изменена</string>
+    <string name="card_stale_message">Запись изменена на сервере</string>
+    <string name="card_stale_refresh">Обновить</string>
+    <string name="form_full_name">ФИО посетителя</string>
+    <string name="form_doc_number">Номер документа</string>
+    <string name="form_purpose">Цель визита</string>
+    <string name="form_visit_date">Дата (гггг-мм-дд)</string>
+    <string name="form_time_from">Время с (чч:мм)</string>
+    <string name="form_time_to">Время по (чч:мм)</string>
+    <string name="form_guest_count">Гости</string>
+    <string name="form_escort">Сопровождение</string>
+    <string name="form_tags">Теги через запятую</string>
+    <string name="form_save">Сохранить</string>
+    <string name="form_error_network">Нет соединения</string>
+    <string name="form_conflict_title">Запись изменена</string>
+    <string name="form_conflict_message">Запись изменена, обновите карточку</string>
+</resources>

@@ -10,13 +10,43 @@
         android:theme="@style/Theme.VisitPass"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.ChangePasswordActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.MainMenuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.AnalyticsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.RequestListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.RequestCardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.RequestFormActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CsvActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.UserListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.UserFormActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.AuditActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
