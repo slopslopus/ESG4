@@ -283,16 +283,30 @@ public class CsvActivity extends SessionAwareActivity {
                             Ui.showError(CsvActivity.this, error);
                             return;
                         }
-                        InputStream in = response.body().byteStream();
-                        try {
-                            CsvFiles.writeBytes(getContentResolver(),
-                                    uri, in);
-                        } catch (IOException e) {
-                            setStatus(
-                                    getString(R.string.csv_write_error));
-                            return;
-                        }
-                        setStatus(getString(R.string.csv_export_done));
+                        final InputStream in =
+                                response.body().byteStream();
+                        // Streaming body must be consumed off the main
+                        // thread: socket reads there throw
+                        // NetworkOnMainThreadException and truncate output.
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    CsvFiles.writeBytes(
+                                            getContentResolver(), uri, in);
+                                } catch (IOException e) {
+                                    if (!Ui.dead(CsvActivity.this)) {
+                                        setStatus(getString(R.string
+                                                .csv_write_error));
+                                    }
+                                    return;
+                                }
+                                if (!Ui.dead(CsvActivity.this)) {
+                                    setStatus(getString(R.string
+                                            .csv_export_done));
+                                }
+                            }
+                        }).start();
                     }
 
                     @Override
