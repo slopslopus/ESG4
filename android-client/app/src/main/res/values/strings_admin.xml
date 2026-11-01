@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="users_create">Создать пользователя</string>
+    <string name="users_prev">‹</string>
+    <string name="users_next">›</string>
+    <string name="users_page">Стр. %1$d/%2$d, всего %3$d</string>
+    <string name="users_empty">Пользователей нет</string>
+    <string name="users_reset_title">Сброс пароля</string>
+    <string name="users_reset_confirm">Сбросить пароль пользователя %1$s?</string>
+    <string name="users_reset_ok">Сбросить</string>
+    <string name="users_temp_title">Временный пароль</string>
+    <string name="users_copy">Копировать</string>
+    <string name="users_copied">Пароль скопирован</string>
+    <string name="user_form_email">Email</string>
+    <string name="user_form_name">Имя</string>
+    <string name="user_form_active">Активен</string>
+    <string name="user_form_invalid">Заполните email, имя и хотя бы одну роль</string>
+    <string name="user_form_saved">Пользователь сохранён</string>
+    <string name="user_form_save_create">Создать</string>
+    <string name="user_form_save_edit">Сохранить</string>
+    <string name="audit_query">Поиск</string>
+    <string name="audit_search">Найти</string>
+    <string name="audit_empty">Событий нет</string>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <EditText
+            android:id="@+id/user_form_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/user_form_email"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/user_form_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/user_form_name"
+            android:inputType="textPersonName" />
+
+        <CheckBox
+            android:id="@+id/user_form_role_viewer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="VIEWER" />
+
+        <CheckBox
+            android:id="@+id/user_form_role_operator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OPERATOR" />
+
+        <CheckBox
+            android:id="@+id/user_form_role_admin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ADMIN" />
+
+        <TextView
+            android:id="@+id/user_form_active_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/user_form_active" />
+
+        <CheckBox
+            android:id="@+id/user_form_active"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/user_form_active" />
+
+        <TextView
+            android:id="@+id/user_form_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="" />
+
+        <Button
+            android:id="@+id/user_form_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/user_form_save_create" />
+    </LinearLayout>
+</ScrollView>

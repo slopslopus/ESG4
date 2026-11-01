@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="csv_title">CSV импорт / экспорт</string>
+    <string name="csv_idle">Файл не выбран</string>
+    <string name="csv_import">Выбрать файл импорта</string>
+    <string name="csv_export">Экспорт всех активных</string>
+    <string name="csv_export_note">Экспорт всех активных заявок (без фильтров) в requests.csv</string>
+    <string name="csv_apply_create">Применить (только создание)</string>
+    <string name="csv_apply_upsert">Применить (создание+обновление)</string>
+    <string name="csv_preview_loading">Предпросмотр загружается…</string>
+    <string name="csv_apply_loading">Применение…</string>
+    <string name="csv_export_loading">Экспорт…</string>
+    <string name="csv_valid_count">Годных строк: %1$d</string>
+    <string name="csv_preview_ok">Ошибок нет — можно применять</string>
+    <string name="csv_preview_errors">Ошибок: %1$d — исправьте файл</string>
+    <string name="csv_apply_result">Создано: %1$d, обновлено: %2$d, ошибок: %3$d</string>
+    <string name="csv_apply_done">Импорт завершён</string>
+    <string name="csv_export_done">Экспорт сохранён</string>
+    <string name="csv_read_error">Не удалось прочитать файл</string>
+    <string name="csv_write_error">Не удалось записать файл</string>
+    <string name="csv_empty_error">Пустой файл — нечего импортировать</string>
+    <string name="csv_network_error">Ошибка сети</string>
+</resources>

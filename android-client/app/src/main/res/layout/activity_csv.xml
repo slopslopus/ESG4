@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_title" />
+
+        <TextView
+            android:id="@+id/csv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_idle" />
+
+        <Button
+            android:id="@+id/csv_import_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_import" />
+
+        <TextView
+            android:id="@+id/csv_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/csv_errors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/csv_apply_create"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_apply_create" />
+
+        <Button
+            android:id="@+id/csv_apply_upsert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_apply_upsert" />
+
+        <TextView
+            android:id="@+id/csv_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="" />
+
+        <Button
+            android:id="@+id/csv_export_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_export" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/csv_export_note" />
+    </LinearLayout>
+</ScrollView>
