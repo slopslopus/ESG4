@@ -228,26 +228,18 @@ public class RequestListActivity extends AppCompatActivity
         final Spinner dir = view.findViewById(R.id.filter_dir);
 
         q.setText(fQ);
-        status.setSelection(indexOf(STATUS_VALUES, fStatus,
-                STATUS_VALUES.length));
-        escort.setChecked(fEscort != null && fEscort);
-        risk.setSelection(indexOf(RISK_VALUES, fRisk, RISK_VALUES.length));
-        tag.setText(fTag);
-        archived.setSelection(indexOf(ARCHIVED_VALUES, fArchived, 0));
-        if (fMinGuests != null) {
-            minGuests.setText(String.valueOf(fMinGuests));
-        }
-        if (fMaxGuests != null) {
-            maxGuests.setText(String.valueOf(fMaxGuests));
-        }
-        sort.setSelection(indexOf(SORT_VALUES, fSort, 0));
-        dir.setSelection(indexOf(DIR_VALUES, fDir, 0));
-
         setupSpinner(status, statusRuItems());
         setupSpinner(risk, riskRuItems());
         setupSpinner(archived, new String[]{"Активные", "Архив", "Все"});
         setupSpinner(sort, new String[]{"Дата визита", "Создана", "Гости"});
         setupSpinner(dir, new String[]{"↑", "↓"});
+        status.setSelection(indexOf(STATUS_VALUES, fStatus, 0));
+        escort.setChecked(fEscort != null && fEscort);
+        risk.setSelection(indexOf(RISK_VALUES, fRisk, 0));
+        tag.setText(fTag);
+        archived.setSelection(indexOf(ARCHIVED_VALUES, fArchived, 0));
+        sort.setSelection(indexOf(SORT_VALUES, fSort, 0));
+        dir.setSelection(indexOf(DIR_VALUES, fDir, 0));
 
         new AlertDialog.Builder(this)
                 .setTitle(R.string.requests_filter_title)

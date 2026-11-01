@@ -61,13 +61,7 @@ public class MainMenuActivity extends AppCompatActivity {
                 .getStringArrayListExtra(EXTRA_USER_ROLES));
 
         findViewById(R.id.menu_analytics).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                AnalyticsActivity.class));
-                    }
-                });
+                stubListener(getString(R.string.menu_soon_requests)));
         findViewById(R.id.menu_requests).setOnClickListener(
                 new View.OnClickListener() {
                     @Override
@@ -79,13 +73,7 @@ public class MainMenuActivity extends AppCompatActivity {
         findViewById(R.id.menu_employees).setOnClickListener(
                 stubListener(getString(R.string.menu_soon_employees)));
         findViewById(R.id.menu_csv).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                CsvActivity.class));
-                    }
-                });
+                stubListener(getString(R.string.menu_soon_csv)));
 
         Button usersButton = findViewById(R.id.menu_users);
         Button auditButton = findViewById(R.id.menu_audit);
@@ -93,21 +81,9 @@ public class MainMenuActivity extends AppCompatActivity {
             usersButton.setVisibility(View.VISIBLE);
             auditButton.setVisibility(View.VISIBLE);
             usersButton.setOnClickListener(
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            startActivity(new Intent(MainMenuActivity.this,
-                                    UserListActivity.class));
-                        }
-                    });
+                    stubListener(getString(R.string.menu_soon_users)));
             auditButton.setOnClickListener(
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            startActivity(new Intent(MainMenuActivity.this,
-                                    AuditActivity.class));
-                        }
-                    });
+                    stubListener(getString(R.string.menu_soon_audit)));
         } else {
             usersButton.setVisibility(View.GONE);
             auditButton.setVisibility(View.GONE);
