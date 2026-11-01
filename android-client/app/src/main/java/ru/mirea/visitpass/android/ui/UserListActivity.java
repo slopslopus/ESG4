@@ -11,7 +11,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -31,7 +30,7 @@ import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.ui.adapter.UserAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class UserListActivity extends AppCompatActivity
+public class UserListActivity extends SessionAwareActivity
         implements UserAdapter.Listener {
 
     public static final String EXTRA_USER_ID =
@@ -94,12 +93,18 @@ public class UserListActivity extends AppCompatActivity
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         api.listUsers(page, PAGE_SIZE, "email").enqueue(
                 new Callback<Page<UserResponse>>() {
                     @Override
                     public void onResponse(
                             Call<Page<UserResponse>> call,
                             Response<Page<UserResponse>> response) {
+                        if (Ui.dead(UserListActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -112,6 +117,9 @@ public class UserListActivity extends AppCompatActivity
                     @Override
                     public void onFailure(
                             Call<Page<UserResponse>> call, Throwable t) {
+                        if (Ui.dead(UserListActivity.this)) {
+                            return;
+                        }
                         Ui.toast(UserListActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -170,12 +178,18 @@ public class UserListActivity extends AppCompatActivity
     }
 
     private void resetPassword(String id) {
+        if (Ui.dead(this)) {
+            return;
+        }
         api.resetPassword(id).enqueue(
                 new Callback<ResetPasswordResponse>() {
                     @Override
                     public void onResponse(
                             Call<ResetPasswordResponse> call,
                             Response<ResetPasswordResponse> response) {
+                        if (Ui.dead(UserListActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null
                                 || response.body().temporaryPassword
@@ -191,6 +205,9 @@ public class UserListActivity extends AppCompatActivity
                     @Override
                     public void onFailure(
                             Call<ResetPasswordResponse> call, Throwable t) {
+                        if (Ui.dead(UserListActivity.this)) {
+                            return;
+                        }
                         Ui.toast(UserListActivity.this,
                                 getString(R.string.csv_network_error));
                     }

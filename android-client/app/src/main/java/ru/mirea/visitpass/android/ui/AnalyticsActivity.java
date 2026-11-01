@@ -4,7 +4,7 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+
 
 import java.util.Locale;
 import java.util.Map;
@@ -18,8 +18,9 @@ import ru.mirea.visitpass.android.model.AnalyticsResponse;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.util.Ui;
 
-public class AnalyticsActivity extends AppCompatActivity {
+public class AnalyticsActivity extends SessionAwareActivity {
 
     private TextView totalText;
     private TextView activeText;
@@ -50,11 +51,17 @@ public class AnalyticsActivity extends AppCompatActivity {
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         ApiClient.init(this).get().analyticsSummary().enqueue(
                 new Callback<AnalyticsResponse>() {
                     @Override
                     public void onResponse(Call<AnalyticsResponse> call,
                                            Response<AnalyticsResponse> response) {
+                        if (Ui.dead(AnalyticsActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful() || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
                             showError(error.message);
@@ -65,6 +72,9 @@ public class AnalyticsActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<AnalyticsResponse> call, Throwable t) {
+                        if (Ui.dead(AnalyticsActivity.this)) {
+                            return;
+                        }
                         showError(getString(R.string.analytics_error_network));
                     }
                 });

@@ -9,7 +9,6 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -34,7 +33,7 @@ import ru.mirea.visitpass.android.ui.adapter.CsvErrorAdapter;
 import ru.mirea.visitpass.android.util.CsvFiles;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class CsvActivity extends AppCompatActivity {
+public class CsvActivity extends SessionAwareActivity {
 
     private static final int PICK_IMPORT = 101;
     private static final int CREATE_EXPORT = 102;
@@ -146,6 +145,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<ImportPreview> call,
                             Response<ImportPreview> response) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -159,6 +161,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Call<ImportPreview> call,
                             Throwable t) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                         setApplyEnabled(false);
@@ -200,6 +205,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<ImportApply> call,
                             Response<ImportApply> response) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -212,6 +220,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Call<ImportApply> call,
                             Throwable t) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -242,6 +253,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<ResponseBody> call,
                             Response<ResponseBody> response) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -263,6 +277,9 @@ public class CsvActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Call<ResponseBody> call,
                             Throwable t) {
+                        if (Ui.dead(CsvActivity.this)) {
+                            return;
+                        }
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                     }

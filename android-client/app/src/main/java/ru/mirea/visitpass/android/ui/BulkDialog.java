@@ -142,6 +142,10 @@ public class BulkDialog extends DialogFragment {
                     @Override
                     public void onResponse(Call<BulkResponse> call,
                             Response<BulkResponse> response) {
+                        if (getActivity() == null
+                                || Ui.dead(getActivity())) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             Ui.showError(getActivity(),
@@ -168,6 +172,10 @@ public class BulkDialog extends DialogFragment {
                     @Override
                     public void onFailure(Call<BulkResponse> call,
                             Throwable t) {
+                        if (getActivity() == null
+                                || Ui.dead(getActivity())) {
+                            return;
+                        }
                         result.setText(getString(R.string.bulk_error_network));
                     }
                 });

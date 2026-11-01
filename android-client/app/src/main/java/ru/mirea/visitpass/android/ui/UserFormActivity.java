@@ -13,7 +13,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -31,7 +30,7 @@ import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class UserFormActivity extends AppCompatActivity {
+public class UserFormActivity extends SessionAwareActivity {
 
     private VisitPassApi api;
     private EditText emailInput;
@@ -122,6 +121,9 @@ public class UserFormActivity extends AppCompatActivity {
                         public void onResponse(
                                 Call<CreateUserResponse> call,
                                 Response<CreateUserResponse> response) {
+                            if (Ui.dead(UserFormActivity.this)) {
+                                return;
+                            }
                             if (!response.isSuccessful()
                                     || response.body() == null) {
                                 ApiError error =
@@ -138,6 +140,9 @@ public class UserFormActivity extends AppCompatActivity {
                         public void onFailure(
                                 Call<CreateUserResponse> call,
                                 Throwable t) {
+                            if (Ui.dead(UserFormActivity.this)) {
+                                return;
+                            }
                             Ui.toast(UserFormActivity.this, getString(
                                     R.string.csv_network_error));
                         }
@@ -157,6 +162,9 @@ public class UserFormActivity extends AppCompatActivity {
                                         .UserResponse> call,
                                 Response<ru.mirea.visitpass.android.model
                                         .UserResponse> response) {
+                            if (Ui.dead(UserFormActivity.this)) {
+                                return;
+                            }
                             if (!response.isSuccessful()) {
                                 ApiError error =
                                         ErrorParser.parse(response);
@@ -174,6 +182,9 @@ public class UserFormActivity extends AppCompatActivity {
                                 Call<ru.mirea.visitpass.android.model
                                         .UserResponse> call,
                                 Throwable t) {
+                            if (Ui.dead(UserFormActivity.this)) {
+                                return;
+                            }
                             Ui.toast(UserFormActivity.this, getString(
                                     R.string.csv_network_error));
                         }

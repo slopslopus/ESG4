@@ -10,6 +10,7 @@
     <string name="requests_create">Создать</string>
     <string name="requests_csv_soon">Скоро — Task 7</string>
     <string name="requests_error_network">Нет соединения</string>
+    <string name="requests_empty_list">Заявок нет</string>
     <string name="requests_filter_title">Фильтр заявок</string>
     <string name="requests_filter_apply">Применить</string>
     <string name="requests_filter_reset">Сброс</string>

@@ -8,7 +8,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -22,7 +21,7 @@ import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class EmployeeFormActivity extends AppCompatActivity {
+public class EmployeeFormActivity extends SessionAwareActivity {
 
     private static final String[] ROLES = {"SECURITY", "HR", "IT", "FINANCE",
             "SALES", "OTHER"};
@@ -69,11 +68,17 @@ public class EmployeeFormActivity extends AppCompatActivity {
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         api.getEmployee(employeeId).enqueue(
                 new Callback<EmployeeResponse>() {
                     @Override
                     public void onResponse(Call<EmployeeResponse> call,
                             Response<EmployeeResponse> response) {
+                        if (Ui.dead(EmployeeFormActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             Ui.showError(EmployeeFormActivity.this,
@@ -90,6 +95,9 @@ public class EmployeeFormActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Call<EmployeeResponse> call,
                             Throwable t) {
+                        if (Ui.dead(EmployeeFormActivity.this)) {
+                            return;
+                        }
                         Ui.toast(EmployeeFormActivity.this,
                                 getString(R.string.employees_error_network));
                     }
@@ -115,6 +123,9 @@ public class EmployeeFormActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<EmployeeResponse> call,
                     Response<EmployeeResponse> response) {
+                if (Ui.dead(EmployeeFormActivity.this)) {
+                    return;
+                }
                 if (!response.isSuccessful()) {
                     ApiError error = ErrorParser.parse(response);
                     Ui.showError(EmployeeFormActivity.this, error);
@@ -125,6 +136,9 @@ public class EmployeeFormActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<EmployeeResponse> call, Throwable t) {
+                if (Ui.dead(EmployeeFormActivity.this)) {
+                    return;
+                }
                 Ui.toast(EmployeeFormActivity.this,
                         getString(R.string.employees_error_network));
             }

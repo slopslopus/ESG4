@@ -24,4 +24,9 @@ public final class Ui {
                 ? error.message : "HTTP error";
         toast(activity, text);
     }
+
+    public static boolean dead(final Activity activity) {
+        return activity == null || activity.isFinishing()
+                || activity.isDestroyed();
+    }
 }

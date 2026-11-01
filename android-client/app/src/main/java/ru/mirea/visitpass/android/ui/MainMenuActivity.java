@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,7 @@ import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.security.TokenStorage;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class MainMenuActivity extends AppCompatActivity {
+public class MainMenuActivity extends SessionAwareActivity {
 
     // Extras contract for Tasks 5+: authenticated user snapshot passed to menu.
     public static final String EXTRA_USER_ID = "ru.mirea.visitpass.USER_ID";
@@ -175,12 +174,19 @@ public class MainMenuActivity extends AppCompatActivity {
                         .enqueue(new Callback<Void>() {
                             @Override
                             public void onResponse(Call<Void> call,
-                                                   Response<Void> r) {
+                                    Response<Void> r) {
+                                if (Ui.dead(MainMenuActivity.this)) {
+                                    return;
+                                }
                                 finishLogout();
                             }
 
                             @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
+                            public void onFailure(Call<Void> call,
+                                    Throwable t) {
+                                if (Ui.dead(MainMenuActivity.this)) {
+                                    return;
+                                }
                                 finishLogout();
                             }
                         });

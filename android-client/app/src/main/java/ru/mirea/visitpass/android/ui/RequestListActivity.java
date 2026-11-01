@@ -14,7 +14,6 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -36,7 +35,7 @@ import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.RequestAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class RequestListActivity extends AppCompatActivity
+public class RequestListActivity extends SessionAwareActivity
         implements RequestAdapter.Listener, RequestAdapter.SelectionListener,
         BulkDialog.Listener {
 
@@ -146,6 +145,9 @@ public class RequestListActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
+        if (Ui.dead(this)) {
+            return;
+        }
         load();
     }
 
@@ -246,6 +248,9 @@ public class RequestListActivity extends AppCompatActivity
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         swipe.setRefreshing(true);
         String q = fQ.isEmpty() ? null : fQ;
         String status = fStatus.isEmpty() ? null : fStatus;
@@ -257,6 +262,9 @@ public class RequestListActivity extends AppCompatActivity
             @Override
             public void onResponse(Call<Page<RequestResponse>> call,
                     Response<Page<RequestResponse>> response) {
+                if (Ui.dead(RequestListActivity.this)) {
+                    return;
+                }
                 swipe.setRefreshing(false);
                 if (!response.isSuccessful() || response.body() == null) {
                     ApiError error = ErrorParser.parse(response);
@@ -267,6 +275,10 @@ public class RequestListActivity extends AppCompatActivity
                 totalPages = Math.max(1, data.totalPages);
                 totalElements = data.totalElements;
                 adapter.setItems(data.content);
+                if (data.content == null || data.content.isEmpty()) {
+                    Ui.toast(RequestListActivity.this,
+                            getString(R.string.requests_empty_list));
+                }
                 if (!adapter.isSelectionMode()) {
                     renderSelectionBar();
                 }
@@ -275,6 +287,9 @@ public class RequestListActivity extends AppCompatActivity
 
             @Override
             public void onFailure(Call<Page<RequestResponse>> call, Throwable t) {
+                if (Ui.dead(RequestListActivity.this)) {
+                    return;
+                }
                 swipe.setRefreshing(false);
                 Ui.toast(RequestListActivity.this,
                         getString(R.string.requests_error_network));

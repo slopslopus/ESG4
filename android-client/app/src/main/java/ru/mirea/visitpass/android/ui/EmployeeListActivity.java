@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -27,7 +26,7 @@ import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.EmployeeAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class EmployeeListActivity extends AppCompatActivity
+public class EmployeeListActivity extends SessionAwareActivity
         implements EmployeeAdapter.Listener {
 
     public static final String EXTRA_EMPLOYEE_ID =
@@ -100,6 +99,9 @@ public class EmployeeListActivity extends AppCompatActivity
     }
 
     private void toggleActive(EmployeeResponse item) {
+        if (Ui.dead(this)) {
+            return;
+        }
         Call<EmployeeResponse> call = item.active
                 ? api.disableEmployee(item.id)
                 : api.enableEmployee(item.id);
@@ -107,6 +109,9 @@ public class EmployeeListActivity extends AppCompatActivity
             @Override
             public void onResponse(Call<EmployeeResponse> call,
                     Response<EmployeeResponse> response) {
+                if (Ui.dead(EmployeeListActivity.this)) {
+                    return;
+                }
                 if (!response.isSuccessful()) {
                     Ui.showError(EmployeeListActivity.this,
                             ErrorParser.parse(response));
@@ -117,6 +122,9 @@ public class EmployeeListActivity extends AppCompatActivity
 
             @Override
             public void onFailure(Call<EmployeeResponse> call, Throwable t) {
+                if (Ui.dead(EmployeeListActivity.this)) {
+                    return;
+                }
                 Ui.toast(EmployeeListActivity.this,
                         getString(R.string.employees_error_network));
             }
@@ -124,12 +132,18 @@ public class EmployeeListActivity extends AppCompatActivity
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         api.listEmployees(null).enqueue(
                 new Callback<List<EmployeeResponse>>() {
                     @Override
                     public void onResponse(
                             Call<List<EmployeeResponse>> call,
                             Response<List<EmployeeResponse>> response) {
+                        if (Ui.dead(EmployeeListActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -137,11 +151,18 @@ public class EmployeeListActivity extends AppCompatActivity
                             return;
                         }
                         adapter.setItems(response.body());
+                        if (response.body().isEmpty()) {
+                            Ui.toast(EmployeeListActivity.this,
+                                    getString(R.string.employees_empty_list));
+                        }
                     }
 
                     @Override
                     public void onFailure(
                             Call<List<EmployeeResponse>> call, Throwable t) {
+                        if (Ui.dead(EmployeeListActivity.this)) {
+                            return;
+                        }
                         Ui.toast(EmployeeListActivity.this,
                                 getString(R.string.employees_error_network));
                     }

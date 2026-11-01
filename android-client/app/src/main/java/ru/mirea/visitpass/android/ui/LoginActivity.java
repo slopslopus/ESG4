@@ -105,6 +105,9 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<TokenResponse> call,
                                    Response<TokenResponse> response) {
+                if (Ui.dead(LoginActivity.this)) {
+                    return;
+                }
                 if (!response.isSuccessful() || response.body() == null) {
                     wipeAndShowForm();
                     return;
@@ -122,11 +125,13 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<TokenResponse> call, Throwable t) {
+                if (Ui.dead(LoginActivity.this)) {
+                    return;
+                }
                 wipeAndShowForm();
             }
         });
     }
-
     private void wipeAndShowForm() {
         SessionManager.get().wipe();
         storage.clear();
@@ -137,6 +142,9 @@ public class LoginActivity extends AppCompatActivity {
         ApiClient.init(this).get().me().enqueue(new Callback<UserDto>() {
             @Override
             public void onResponse(Call<UserDto> call, Response<UserDto> response) {
+                if (Ui.dead(LoginActivity.this)) {
+                    return;
+                }
                 if (!response.isSuccessful() || response.body() == null) {
                     wipeAndShowForm();
                     return;
@@ -154,6 +162,9 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<UserDto> call, Throwable t) {
+                if (Ui.dead(LoginActivity.this)) {
+                    return;
+                }
                 wipeAndShowForm();
             }
         });
@@ -174,6 +185,9 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<LoginResponse> call,
                                            Response<LoginResponse> response) {
+                        if (Ui.dead(LoginActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful() || response.body() == null) {
                             setLoading(false);
                             handleLoginError(response);
@@ -201,6 +215,9 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<LoginResponse> call, Throwable t) {
+                        if (Ui.dead(LoginActivity.this)) {
+                            return;
+                        }
                         setLoading(false);
                         setError(getString(R.string.login_error_network));
                     }

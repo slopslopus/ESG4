@@ -10,5 +10,6 @@
     <string name="employees_state_disabled">Отключён</string>
     <string name="employees_save">Сохранить</string>
     <string name="employees_error_network">Нет соединения</string>
+    <string name="employees_empty_list">Сотрудников нет</string>
     <string name="employees_error_validation">ФИО 2–150, отдел 2–100</string>
 </resources>

@@ -7,7 +7,6 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -26,7 +25,7 @@ import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.ui.adapter.AuditAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class AuditActivity extends AppCompatActivity {
+public class AuditActivity extends SessionAwareActivity {
 
     private static final int PAGE_SIZE = 20;
     private static final String[] TYPES = {
@@ -105,6 +104,9 @@ public class AuditActivity extends AppCompatActivity {
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         String q = queryInput.getText().toString().trim();
         String type = (String) typeSpinner.getSelectedItem();
         String sort = (String) sortSpinner.getSelectedItem();
@@ -116,6 +118,9 @@ public class AuditActivity extends AppCompatActivity {
                     public void onResponse(
                             Call<Page<AuditEventDto>> call,
                             Response<Page<AuditEventDto>> response) {
+                        if (Ui.dead(AuditActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -128,6 +133,9 @@ public class AuditActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(
                             Call<Page<AuditEventDto>> call, Throwable t) {
+                        if (Ui.dead(AuditActivity.this)) {
+                            return;
+                        }
                         Ui.toast(AuditActivity.this,
                                 getString(R.string.csv_network_error));
                     }

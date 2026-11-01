@@ -11,7 +11,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.Locale;
 
@@ -30,7 +29,7 @@ import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.NoteAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class RequestCardActivity extends AppCompatActivity
+public class RequestCardActivity extends SessionAwareActivity
         implements NoteAdapter.Listener {
 
     private String requestId;
@@ -98,11 +97,17 @@ public class RequestCardActivity extends AppCompatActivity
     }
 
     private void load() {
+        if (Ui.dead(this)) {
+            return;
+        }
         ApiClient.init(this).get().getRequest(requestId)
                 .enqueue(new Callback<RequestResponse>() {
                     @Override
                     public void onResponse(Call<RequestResponse> call,
                             Response<RequestResponse> response) {
+                        if (Ui.dead(RequestCardActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -116,6 +121,9 @@ public class RequestCardActivity extends AppCompatActivity
                     @Override
                     public void onFailure(Call<RequestResponse> call,
                             Throwable t) {
+                        if (Ui.dead(RequestCardActivity.this)) {
+                            return;
+                        }
                         Ui.toast(RequestCardActivity.this,
                                 getString(R.string.card_error_network));
                     }
@@ -123,12 +131,18 @@ public class RequestCardActivity extends AppCompatActivity
     }
 
     private void loadNotes() {
+        if (Ui.dead(this)) {
+            return;
+        }
         ApiClient.init(this).get().listNotes(requestId).enqueue(
                 new retrofit2.Callback<java.util.List<NoteResponse>>() {
                     @Override
                     public void onResponse(
                             retrofit2.Call<java.util.List<NoteResponse>> call,
                             Response<java.util.List<NoteResponse>> r) {
+                        if (Ui.dead(RequestCardActivity.this)) {
+                            return;
+                        }
                         if (r.isSuccessful() && r.body() != null) {
                             notes.setItems(r.body());
                         }
@@ -167,6 +181,11 @@ public class RequestCardActivity extends AppCompatActivity
                                             public void onResponse(
                                                     retrofit2.Call<Void> c,
                                                     Response<Void> r) {
+                                                if (Ui.dead(
+                                                        RequestCardActivity
+                                                                .this)) {
+                                                    return;
+                                                }
                                                 loadNotes();
                                             }
 
@@ -231,6 +250,10 @@ public class RequestCardActivity extends AppCompatActivity
                                     public void onResponse(
                                             retrofit2.Call<NoteResponse> c,
                                             Response<NoteResponse> r) {
+                                        if (Ui.dead(
+                                                RequestCardActivity.this)) {
+                                            return;
+                                        }
                                         if (!r.isSuccessful()) {
                                             ApiError e =
                                                     ErrorParser.parse(r);
@@ -246,6 +269,10 @@ public class RequestCardActivity extends AppCompatActivity
                                     public void onFailure(
                                             retrofit2.Call<NoteResponse> c,
                                             Throwable t) {
+                                        if (Ui.dead(
+                                                RequestCardActivity.this)) {
+                                            return;
+                                        }
                                         Ui.toast(RequestCardActivity.this,
                                                 getString(R.string
                                                         .notes_error_network));
@@ -270,7 +297,6 @@ public class RequestCardActivity extends AppCompatActivity
                                         .enqueue(new retrofit2.Callback<
                                                 java.util.Map<String,
                                                         String>>() {
-                                            @Override
                                             public void onResponse(
                                                     retrofit2.Call<
                                                             java.util.Map<
@@ -280,6 +306,11 @@ public class RequestCardActivity extends AppCompatActivity
                                                     Response<java.util.Map<
                                                             String,
                                                             String>> r) {
+                                                if (Ui.dead(
+                                                        RequestCardActivity
+                                                                .this)) {
+                                                    return;
+                                                }
                                                 if (!r.isSuccessful()) {
                                                     Ui.showError(
                                                             RequestCardActivity
@@ -313,6 +344,9 @@ public class RequestCardActivity extends AppCompatActivity
     }
     private void render() {
         final RequestResponse item = current;
+        if (Ui.dead(this) || current == null) {
+            return;
+        }
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -356,6 +390,9 @@ public class RequestCardActivity extends AppCompatActivity
             @Override
             public void onResponse(Call<RequestResponse> call,
                     Response<RequestResponse> response) {
+                if (Ui.dead(RequestCardActivity.this)) {
+                    return;
+                }
                 if (!response.isSuccessful() || response.body() == null) {
                     ApiError error = ErrorParser.parse(response);
                     if (response.code() == 409) {
@@ -371,6 +408,9 @@ public class RequestCardActivity extends AppCompatActivity
 
             @Override
             public void onFailure(Call<RequestResponse> call, Throwable t) {
+                if (Ui.dead(RequestCardActivity.this)) {
+                    return;
+                }
                 Ui.toast(RequestCardActivity.this,
                         getString(R.string.card_error_network));
             }

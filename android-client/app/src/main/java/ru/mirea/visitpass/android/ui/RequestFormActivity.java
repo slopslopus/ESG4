@@ -11,7 +11,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -33,7 +32,7 @@ import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.util.RequestValidator;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class RequestFormActivity extends AppCompatActivity {
+public class RequestFormActivity extends SessionAwareActivity {
 
     private static final String[] STATUS_VALUES =
             {"SUBMITTED", "ISSUED", "COMPLETED", "CANCELLED"};
@@ -103,12 +102,18 @@ public class RequestFormActivity extends AppCompatActivity {
     }
 
     private void loadEmployees() {
+        if (Ui.dead(this)) {
+            return;
+        }
         ApiClient.init(this).get().listEmployees(Boolean.TRUE)
                 .enqueue(new Callback<List<EmployeeResponse>>() {
                     @Override
                     public void onResponse(
                             Call<List<EmployeeResponse>> call,
                             Response<List<EmployeeResponse>> response) {
+                        if (Ui.dead(RequestFormActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -125,6 +130,9 @@ public class RequestFormActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(
                             Call<List<EmployeeResponse>> call, Throwable t) {
+                        if (Ui.dead(RequestFormActivity.this)) {
+                            return;
+                        }
                         Ui.toast(RequestFormActivity.this,
                                 getString(R.string.form_error_network));
                     }
@@ -151,6 +159,9 @@ public class RequestFormActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<RequestResponse> call,
                             Response<RequestResponse> response) {
+                        if (Ui.dead(RequestFormActivity.this)) {
+                            return;
+                        }
                         if (!response.isSuccessful()
                                 || response.body() == null) {
                             ApiError error = ErrorParser.parse(response);
@@ -163,6 +174,9 @@ public class RequestFormActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Call<RequestResponse> call,
                             Throwable t) {
+                        if (Ui.dead(RequestFormActivity.this)) {
+                            return;
+                        }
                         Ui.toast(RequestFormActivity.this,
                                 getString(R.string.form_error_network));
                     }
@@ -300,6 +314,9 @@ public class RequestFormActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<RequestResponse> call,
                     Response<RequestResponse> response) {
+                if (Ui.dead(RequestFormActivity.this)) {
+                    return;
+                }
                 if (response.code() == 409) {
                     showConflictDialog();
                     return;
@@ -314,6 +331,9 @@ public class RequestFormActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<RequestResponse> call, Throwable t) {
+                if (Ui.dead(RequestFormActivity.this)) {
+                    return;
+                }
                 Ui.toast(RequestFormActivity.this,
                         getString(R.string.form_error_network));
             }

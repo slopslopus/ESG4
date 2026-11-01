@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.List;
 
@@ -26,7 +25,7 @@ import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.security.TokenStorage;
 import ru.mirea.visitpass.android.util.Ui;
 
-public class ChangePasswordActivity extends AppCompatActivity {
+public class ChangePasswordActivity extends SessionAwareActivity {
 
     public static final String EXTRA_FORCED = "ru.mirea.visitpass.FORCED";
 
@@ -111,6 +110,9 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 .enqueue(new Callback<Void>() {
                     @Override
                     public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (Ui.dead(ChangePasswordActivity.this)) {
+                            return;
+                        }
                         setLoading(false);
                         if (!response.isSuccessful()) {
                             ApiError error = ErrorParser.parse(response);
@@ -124,6 +126,9 @@ public class ChangePasswordActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<Void> call, Throwable t) {
+                        if (Ui.dead(ChangePasswordActivity.this)) {
+                            return;
+                        }
                         setLoading(false);
                         setError(getString(R.string.change_error_network));
                     }
