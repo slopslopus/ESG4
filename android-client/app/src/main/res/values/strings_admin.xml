@@ -11,6 +11,8 @@
     <string name="users_temp_title">Временный пароль</string>
     <string name="users_copy">Копировать</string>
     <string name="users_copied">Пароль скопирован</string>
+    <string name="users_state_active">Активен</string>
+    <string name="users_state_disabled">Отключён</string>
     <string name="user_form_email">Email</string>
     <string name="user_form_name">Имя</string>
     <string name="user_form_active">Активен</string>

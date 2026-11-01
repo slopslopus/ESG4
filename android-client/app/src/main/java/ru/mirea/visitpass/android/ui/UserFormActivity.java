@@ -44,6 +44,17 @@ public class UserFormActivity extends AppCompatActivity {
     private TextView errorText;
     private String userId;
 
+    public static final String EXTRA_USER_ID =
+            "ru.mirea.visitpass.USER_FORM_ID";
+    public static final String EXTRA_USER_EMAIL =
+            "ru.mirea.visitpass.USER_FORM_EMAIL";
+    public static final String EXTRA_USER_NAME =
+            "ru.mirea.visitpass.USER_FORM_NAME";
+    public static final String EXTRA_USER_ROLES =
+            "ru.mirea.visitpass.USER_FORM_ROLES";
+    public static final String EXTRA_USER_ACTIVE =
+            "ru.mirea.visitpass.USER_FORM_ACTIVE";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,9 +70,23 @@ public class UserFormActivity extends AppCompatActivity {
         activeLabel = findViewById(R.id.user_form_active_label);
         errorText = findViewById(R.id.user_form_error);
 
-        userId = getIntent().getStringExtra(
-                UserListActivity.EXTRA_USER_ID);
+        userId = getIntent().getStringExtra(EXTRA_USER_ID);
         boolean editing = userId != null && !userId.isEmpty();
+        if (editing) {
+            String email = getIntent().getStringExtra(EXTRA_USER_EMAIL);
+            String name = getIntent().getStringExtra(EXTRA_USER_NAME);
+            emailInput.setText(email == null ? "" : email);
+            nameInput.setText(name == null ? "" : name);
+            java.util.ArrayList<String> roles = getIntent()
+                    .getStringArrayListExtra(EXTRA_USER_ROLES);
+            if (roles != null) {
+                viewerBox.setChecked(roles.contains("VIEWER"));
+                operatorBox.setChecked(roles.contains("OPERATOR"));
+                adminBox.setChecked(roles.contains("ADMIN"));
+            }
+            activeBox.setChecked(getIntent().getBooleanExtra(
+                    EXTRA_USER_ACTIVE, true));
+        }
         activeBox.setVisibility(editing ? View.VISIBLE : View.GONE);
         activeLabel.setVisibility(editing ? View.VISIBLE : View.GONE);
 

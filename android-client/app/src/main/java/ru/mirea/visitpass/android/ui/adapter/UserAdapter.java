@@ -50,7 +50,9 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.Holder> {
         final UserResponse user = items.get(position);
         holder.nameText.setText(user.name == null ? "-" : user.name);
         holder.emailText.setText(user.email == null ? "-" : user.email);
-        holder.stateText.setText(user.active ? "active" : "disabled");
+        holder.stateText.setText(holder.itemView.getContext().getString(
+                user.active ? R.string.users_state_active
+                        : R.string.users_state_disabled));
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

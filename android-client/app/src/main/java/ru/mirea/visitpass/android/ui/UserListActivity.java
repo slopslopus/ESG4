@@ -139,7 +139,15 @@ public class UserListActivity extends AppCompatActivity
     @Override
     public void onTap(UserResponse user) {
         Intent intent = new Intent(this, UserFormActivity.class);
-        intent.putExtra(EXTRA_USER_ID, user.id);
+        intent.putExtra(UserFormActivity.EXTRA_USER_ID, user.id);
+        intent.putExtra(UserFormActivity.EXTRA_USER_EMAIL, user.email);
+        intent.putExtra(UserFormActivity.EXTRA_USER_NAME, user.name);
+        if (user.roles != null) {
+            intent.putStringArrayListExtra(
+                    UserFormActivity.EXTRA_USER_ROLES,
+                    new java.util.ArrayList<String>(user.roles));
+        }
+        intent.putExtra(UserFormActivity.EXTRA_USER_ACTIVE, user.active);
         startActivity(intent);
     }
 
