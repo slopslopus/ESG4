@@ -5,7 +5,6 @@
     <string name="employees_disable">Отключить</string>
     <string name="employees_full_name">ФИО</string>
     <string name="employees_department">Отдел</string>
-    <string name="employees_active">Активен</string>
     <string name="employees_state_active">Активен</string>
     <string name="employees_state_disabled">Отключён</string>
     <string name="employees_save">Сохранить</string>
