@@ -5,6 +5,12 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <CheckBox
+        android:id="@+id/item_request_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/item_request_code"
         android:layout_width="match_parent"

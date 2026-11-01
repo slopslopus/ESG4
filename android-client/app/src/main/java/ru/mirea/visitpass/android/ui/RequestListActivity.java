@@ -37,7 +37,8 @@ import ru.mirea.visitpass.android.ui.adapter.RequestAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
 public class RequestListActivity extends AppCompatActivity
-        implements RequestAdapter.Listener {
+        implements RequestAdapter.Listener, RequestAdapter.SelectionListener,
+        BulkDialog.Listener {
 
     public static final String EXTRA_REQUEST_ID =
             "ru.mirea.visitpass.REQUEST_ID";
@@ -150,9 +151,84 @@ public class RequestListActivity extends AppCompatActivity
 
     @Override
     public void onOpen(RequestResponse item) {
+        if (adapter.isSelectionMode()) {
+            return;
+        }
         Intent intent = new Intent(this, RequestCardActivity.class);
         intent.putExtra(EXTRA_REQUEST_ID, item.id);
         startActivity(intent);
+    }
+
+    @Override
+    public void onToggleSelect(RequestResponse item) {
+        if (!adapter.isSelectionMode()) {
+            adapter.setSelectionMode(true);
+        }
+        if (item != null) {
+            adapter.selectId(item.id);
+        }
+        renderSelectionBar();
+    }
+
+    @Override
+    public void onSelectionChanged(java.util.List<String> ids) {
+        renderSelectionBar();
+    }
+
+    @Override
+    public void onBulkDone() {
+        adapter.setSelectionMode(false);
+        renderSelectionBar();
+        load();
+    }
+
+    private android.widget.LinearLayout selectionBar;
+    private TextView selectionText;
+
+    private void renderSelectionBar() {
+        if (selectionBar == null) {
+            android.widget.LinearLayout root =
+                    (android.widget.LinearLayout) findViewById(
+                            R.id.request_filter).getParent();
+            selectionBar = new android.widget.LinearLayout(this);
+            selectionBar.setOrientation(
+                    android.widget.LinearLayout.HORIZONTAL);
+            selectionText = new TextView(this);
+            android.widget.LinearLayout.LayoutParams textParams =
+                    new android.widget.LinearLayout.LayoutParams(0,
+                            android.widget.LinearLayout.LayoutParams
+                                    .WRAP_CONTENT, 1f);
+            selectionBar.addView(selectionText, textParams);
+            Button bulk = new Button(this);
+            bulk.setText(R.string.bulk_title);
+            bulk.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    java.util.ArrayList<String> ids =
+                            new java.util.ArrayList<>(
+                                    adapter.getSelectedIds());
+                    BulkDialog dialog = BulkDialog.newInstance(ids);
+                    dialog.show(getSupportFragmentManager(), "bulk");
+                }
+            });
+            Button cancel = new Button(this);
+            cancel.setText(android.R.string.cancel);
+            cancel.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    adapter.setSelectionMode(false);
+                    renderSelectionBar();
+                }
+            });
+            selectionBar.addView(bulk);
+            selectionBar.addView(cancel);
+            root.addView(selectionBar);
+        }
+        java.util.List<String> ids = adapter.getSelectedIds();
+        selectionText.setText(getString(R.string.bulk_selected_fmt,
+                ids.size()));
+        selectionBar.setVisibility(
+                adapter.isSelectionMode() ? View.VISIBLE : View.GONE);
     }
 
     private boolean canWrite() {
@@ -189,8 +265,10 @@ public class RequestListActivity extends AppCompatActivity
                 }
                 Page<RequestResponse> data = response.body();
                 totalPages = Math.max(1, data.totalPages);
-                totalElements = data.totalElements;
                 adapter.setItems(data.content);
+                if (!adapter.isSelectionMode()) {
+                    renderSelectionBar();
+                }
                 renderPage();
             }
 

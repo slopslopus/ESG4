@@ -25,5 +25,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/card_archive" />
+
+        <Button
+            android:id="@+id/card_permanent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/card_permanent"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/card_notes_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notes_add"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/card_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/card_note_add"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notes_add" />
     </LinearLayout>
 </ScrollView>

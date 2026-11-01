@@ -77,7 +77,13 @@ public class MainMenuActivity extends AppCompatActivity {
                     }
                 });
         findViewById(R.id.menu_employees).setOnClickListener(
-                stubListener(getString(R.string.menu_soon_employees)));
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(MainMenuActivity.this,
+                                EmployeeListActivity.class));
+                    }
+                });
         findViewById(R.id.menu_csv).setOnClickListener(
                 new View.OnClickListener() {
                     @Override

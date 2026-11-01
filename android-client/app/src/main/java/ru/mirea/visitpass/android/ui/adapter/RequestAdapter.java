@@ -4,13 +4,16 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.RequestResponse;
@@ -21,10 +24,18 @@ public class RequestAdapter
 
     public interface Listener {
         void onOpen(RequestResponse item);
+
+        void onToggleSelect(RequestResponse item);
+    }
+
+    public interface SelectionListener {
+        void onSelectionChanged(List<String> ids);
     }
 
     private final List<RequestResponse> items = new ArrayList<>();
     private final Listener listener;
+    private final Set<String> selected = new HashSet<>();
+    private boolean selectionMode;
 
     public RequestAdapter(Listener listener) {
         this.listener = listener;
@@ -55,13 +66,25 @@ public class RequestAdapter
         holder.visitor.setText(visitor);
         holder.meta.setText(UiFormat.statusRu(item.status) + " · "
                 + UiFormat.dateRu(item.visitDate));
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (listener != null) {
-                    listener.onOpen(item);
-                }
+        holder.check.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+        holder.check.setOnCheckedChangeListener(null);
+        holder.check.setChecked(item.id != null && selected.contains(item.id));
+        holder.check.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> toggleId(item.id));
+        holder.itemView.setOnClickListener(v -> {
+            if (selectionMode) {
+                toggleId(item.id);
+                return;
             }
+            if (listener != null) {
+                listener.onOpen(item);
+            }
+        });
+        holder.itemView.setOnLongClickListener(v -> {
+            if (listener != null) {
+                listener.onToggleSelect(item);
+            }
+            return true;
         });
     }
 
@@ -70,13 +93,53 @@ public class RequestAdapter
         return items.size();
     }
 
+    public void setSelectionMode(boolean mode) {
+        selectionMode = mode;
+        if (!mode) {
+            selected.clear();
+        }
+        notifyDataSetChanged();
+    }
+
+    public boolean isSelectionMode() {
+        return selectionMode;
+    }
+
+    public List<String> getSelectedIds() {
+        return new ArrayList<>(selected);
+    }
+
+    public void selectId(String id) {
+        if (id == null || selected.contains(id)) {
+            return;
+        }
+        selected.add(id);
+        notifyDataSetChanged();
+    }
+
+    private void toggleId(String id) {
+        if (id == null) {
+            return;
+        }
+        if (!selected.remove(id)) {
+            selected.add(id);
+        }
+        notifyDataSetChanged();
+        if (listener instanceof SelectionListener) {
+            ((SelectionListener) listener).onSelectionChanged(
+                    new ArrayList<>(selected));
+        }
+    }
+
     static class Holder extends RecyclerView.ViewHolder {
+        final CheckBox check;
         final TextView code;
         final TextView visitor;
         final TextView meta;
 
         Holder(View view) {
             super(view);
+            check = view.findViewById(R.id.item_request_check);
             code = view.findViewById(R.id.item_request_code);
             visitor = view.findViewById(R.id.item_request_visitor);
             meta = view.findViewById(R.id.item_request_meta);

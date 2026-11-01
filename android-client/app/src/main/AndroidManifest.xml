@@ -36,6 +36,12 @@
             android:name=".ui.RequestFormActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.EmployeeListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.EmployeeFormActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.CsvActivity"
             android:exported="false" />
         <activity

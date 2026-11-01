@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_add">Добавить</string>
+    <string name="notes_edit_title">Правка заметки</string>
+    <string name="notes_text">Текст</string>
+    <string name="notes_pinned">Закреплена</string>
+    <string name="notes_delete_confirm">Удалить заметку?</string>
+    <string name="notes_error_network">Нет соединения</string>
+    <string name="notes_error_empty">Текст обязателен</string>
+</resources>
