@@ -8,9 +8,4 @@
     <string name="menu_audit">Аудит</string>
     <string name="menu_change_password">Смена пароля</string>
     <string name="menu_logout">Выход</string>
-    <string name="menu_soon_requests">Скоро — заявки (Task 5)</string>
-    <string name="menu_soon_employees">Скоро — сотрудники (Task 6)</string>
-    <string name="menu_soon_csv">Скоро — CSV (Task 7)</string>
-    <string name="menu_soon_users">Скоро — пользователи</string>
-    <string name="menu_soon_audit">Скоро — аудит</string>
 </resources>

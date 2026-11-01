@@ -135,15 +135,6 @@ public class MainMenuActivity extends SessionAwareActivity {
                 });
     }
 
-    private View.OnClickListener stubListener(final String text) {
-        return new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Ui.toast(MainMenuActivity.this, text);
-            }
-        };
-    }
-
     private static String buildUserCard(Intent intent) {
         String name = intent.getStringExtra(EXTRA_USER_NAME);
         String email = intent.getStringExtra(EXTRA_USER_EMAIL);

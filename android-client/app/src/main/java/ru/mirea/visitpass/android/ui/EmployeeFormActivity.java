@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 
@@ -31,7 +30,6 @@ public class EmployeeFormActivity extends SessionAwareActivity {
     private EditText fullName;
     private EditText department;
     private Spinner role;
-    private CheckBox active;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,7 +42,6 @@ public class EmployeeFormActivity extends SessionAwareActivity {
         fullName = findViewById(R.id.employee_full_name);
         department = findViewById(R.id.employee_department);
         role = findViewById(R.id.employee_role);
-        active = findViewById(R.id.employee_active);
 
         ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, ROLES);
@@ -52,9 +49,7 @@ public class EmployeeFormActivity extends SessionAwareActivity {
                 android.R.layout.simple_spinner_dropdown_item);
         role.setAdapter(roleAdapter);
 
-        if (employeeId == null) {
-            active.setVisibility(View.GONE);
-        } else {
+        if (employeeId != null) {
             load();
         }
 
@@ -89,7 +84,6 @@ public class EmployeeFormActivity extends SessionAwareActivity {
                         fullName.setText(item.fullName);
                         department.setText(item.department);
                         role.setSelection(indexOf(item.role));
-                        active.setChecked(item.active);
                     }
 
                     @Override

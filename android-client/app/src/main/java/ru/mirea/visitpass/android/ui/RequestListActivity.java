@@ -41,6 +41,19 @@ public class RequestListActivity extends SessionAwareActivity
 
     public static final String EXTRA_REQUEST_ID =
             "ru.mirea.visitpass.REQUEST_ID";
+    public static final String EXTRA_FILTER_Q = "ru.mirea.visitpass.F_Q";
+    public static final String EXTRA_FILTER_STATUS =
+            "ru.mirea.visitpass.F_STATUS";
+    public static final String EXTRA_FILTER_ESCORT =
+            "ru.mirea.visitpass.F_ESCORT";
+    public static final String EXTRA_FILTER_RISK = "ru.mirea.visitpass.F_RISK";
+    public static final String EXTRA_FILTER_TAG = "ru.mirea.visitpass.F_TAG";
+    public static final String EXTRA_FILTER_ARCHIVED =
+            "ru.mirea.visitpass.F_ARCHIVED";
+    public static final String EXTRA_FILTER_MIN =
+            "ru.mirea.visitpass.F_MIN";
+    public static final String EXTRA_FILTER_MAX =
+            "ru.mirea.visitpass.F_MAX";
 
     private static final String[] STATUS_VALUES =
             {"", "SUBMITTED", "ISSUED", "COMPLETED", "CANCELLED"};
@@ -120,8 +133,23 @@ public class RequestListActivity extends SessionAwareActivity
         csv.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Ui.toast(RequestListActivity.this,
-                        getString(R.string.requests_csv_soon));
+                Intent intent = new Intent(RequestListActivity.this,
+                        CsvActivity.class);
+                intent.putExtra(EXTRA_FILTER_Q, fQ);
+                intent.putExtra(EXTRA_FILTER_STATUS, fStatus);
+                if (fEscort != null) {
+                    intent.putExtra(EXTRA_FILTER_ESCORT, fEscort);
+                }
+                intent.putExtra(EXTRA_FILTER_RISK, fRisk);
+                intent.putExtra(EXTRA_FILTER_TAG, fTag);
+                intent.putExtra(EXTRA_FILTER_ARCHIVED, fArchived);
+                if (fMinGuests != null) {
+                    intent.putExtra(EXTRA_FILTER_MIN, fMinGuests);
+                }
+                if (fMaxGuests != null) {
+                    intent.putExtra(EXTRA_FILTER_MAX, fMaxGuests);
+                }
+                startActivity(intent);
             }
         });
 

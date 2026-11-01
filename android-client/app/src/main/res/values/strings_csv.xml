@@ -3,8 +3,8 @@
     <string name="csv_title">CSV импорт / экспорт</string>
     <string name="csv_idle">Файл не выбран</string>
     <string name="csv_import">Выбрать файл импорта</string>
-    <string name="csv_export">Экспорт всех активных</string>
-    <string name="csv_export_note">Экспорт всех активных заявок (без фильтров) в requests.csv</string>
+    <string name="csv_export">Экспорт с фильтром списка</string>
+    <string name="csv_export_note">Экспорт заявок с текущим фильтром списка в requests.csv (из меню — все активные)</string>
     <string name="csv_apply_create">Применить (только создание)</string>
     <string name="csv_apply_upsert">Применить (создание+обновление)</string>
     <string name="csv_preview_loading">Предпросмотр загружается…</string>

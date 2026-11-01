@@ -28,12 +28,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <CheckBox
-            android:id="@+id/employee_active"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/employees_active" />
-
         <Button
             android:id="@+id/employee_save"
             android:layout_width="match_parent"

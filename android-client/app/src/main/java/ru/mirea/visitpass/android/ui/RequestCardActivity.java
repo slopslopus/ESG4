@@ -330,6 +330,11 @@ public class RequestCardActivity extends SessionAwareActivity
                                                                     String>>
                                                             c,
                                                     Throwable t) {
+                                                if (Ui.dead(
+                                                        RequestCardActivity
+                                                                .this)) {
+                                                    return;
+                                                }
                                                 Ui.toast(
                                                         RequestCardActivity
                                                                 .this,

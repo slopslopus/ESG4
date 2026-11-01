@@ -247,9 +247,30 @@ public class CsvActivity extends SessionAwareActivity {
 
     private void onExportTarget(final Uri uri) {
         setStatus(getString(R.string.csv_export_loading));
-        // Export without filters: all active requests.
-        api.exportRequests(null, null, null, null, null, null, "active",
-                null, null).enqueue(new Callback<ResponseBody>() {
+        Intent src = getIntent();
+        String q = strOrNull(src, RequestListActivity.EXTRA_FILTER_Q);
+        String status = strOrNull(src,
+                RequestListActivity.EXTRA_FILTER_STATUS);
+        Boolean escort = null;
+        if (src.hasExtra(RequestListActivity.EXTRA_FILTER_ESCORT)) {
+            escort = src.getBooleanExtra(
+                    RequestListActivity.EXTRA_FILTER_ESCORT, false);
+        }
+        String risk = strOrNull(src,
+                RequestListActivity.EXTRA_FILTER_RISK);
+        String tag = strOrNull(src,
+                RequestListActivity.EXTRA_FILTER_TAG);
+        String archived = strOrNull(src,
+                RequestListActivity.EXTRA_FILTER_ARCHIVED);
+        if (archived == null) {
+            archived = "active";
+        }
+        Integer min = intOrNull(src,
+                RequestListActivity.EXTRA_FILTER_MIN);
+        Integer max = intOrNull(src,
+                RequestListActivity.EXTRA_FILTER_MAX);
+        api.exportRequests(q, null, status, escort, risk, tag, archived,
+                min, max).enqueue(new Callback<ResponseBody>() {
                     @Override
                     public void onResponse(Call<ResponseBody> call,
                             Response<ResponseBody> response) {
@@ -284,6 +305,16 @@ public class CsvActivity extends SessionAwareActivity {
                                 getString(R.string.csv_network_error));
                     }
                 });
+    }
+
+    private static String strOrNull(Intent src, String key) {
+        String v = src.getStringExtra(key);
+        return v == null || v.isEmpty() ? null : v;
+    }
+
+    private static Integer intOrNull(Intent src, String key) {
+        return src.hasExtra(key)
+                ? Integer.valueOf(src.getIntExtra(key, 0)) : null;
     }
 
     private static MultipartBody.Part part(byte[] bytes, String name) {
