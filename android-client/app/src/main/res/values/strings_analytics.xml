@@ -12,8 +12,8 @@
     <string name="analytics_empty">Нет данных</string>
     <string name="analytics_error_network">Нет соединения с сервером</string>
     <string name="analytics_status_submitted">Подана</string>
-    <string name="analytics_status_approved">Одобрена</string>
-    <string name="analytics_status_rejected">Отклонена</string>
+    <string name="analytics_status_issued">Выдана</string>
+    <string name="analytics_status_cancelled">Отменена</string>
     <string name="analytics_status_completed">Завершена</string>
     <string name="analytics_risk_low">Низкий</string>
     <string name="analytics_risk_medium">Средний</string>

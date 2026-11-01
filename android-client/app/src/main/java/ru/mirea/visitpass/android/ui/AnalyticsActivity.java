@@ -126,10 +126,10 @@ public class AnalyticsActivity extends AppCompatActivity {
         switch (key.toUpperCase(Locale.US)) {
             case "SUBMITTED":
                 return getString(R.string.analytics_status_submitted);
-            case "APPROVED":
-                return getString(R.string.analytics_status_approved);
-            case "REJECTED":
-                return getString(R.string.analytics_status_rejected);
+            case "ISSUED":
+                return getString(R.string.analytics_status_issued);
+            case "CANCELLED":
+                return getString(R.string.analytics_status_cancelled);
             case "COMPLETED":
                 return getString(R.string.analytics_status_completed);
             default:
