@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Вход</string>
+    <string name="login_email">Электронная почта</string>
+    <string name="login_password">Пароль</string>
+    <string name="login_button">Войти</string>
+    <string name="login_empty">Введите почту и пароль</string>
+    <string name="login_error_bad_credentials">Неверный логин или пароль</string>
+    <string name="login_error_locked">Учётная запись заблокирована</string>
+    <string name="login_error_generic">Ошибка входа</string>
+    <string name="login_error_network">Нет соединения с сервером</string>
+    <string name="login_relogin">Войдите заново</string>
+</resources>

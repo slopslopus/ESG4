@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_title">Аналитика</string>
+    <string name="analytics_total">Всего заявок</string>
+    <string name="analytics_active">Активных</string>
+    <string name="analytics_archived">В архиве</string>
+    <string name="analytics_escort">С сопровождением</string>
+    <string name="analytics_avg">Среднее число гостей</string>
+    <string name="analytics_by_employee">По сотрудникам</string>
+    <string name="analytics_by_status">По статусам</string>
+    <string name="analytics_by_risk">По риску</string>
+    <string name="analytics_empty">Нет данных</string>
+    <string name="analytics_error_network">Нет соединения с сервером</string>
+    <string name="analytics_status_submitted">Подана</string>
+    <string name="analytics_status_approved">Одобрена</string>
+    <string name="analytics_status_rejected">Отклонена</string>
+    <string name="analytics_status_completed">Завершена</string>
+    <string name="analytics_risk_low">Низкий</string>
+    <string name="analytics_risk_medium">Средний</string>
+    <string name="analytics_risk_high">Высокий</string>
+</resources>

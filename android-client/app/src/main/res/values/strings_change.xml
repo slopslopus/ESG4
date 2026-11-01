@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="change_title">Смена пароля</string>
+    <string name="change_old">Старый пароль</string>
+    <string name="change_new">Новый пароль</string>
+    <string name="change_repeat">Повторите новый пароль</string>
+    <string name="change_button">Сменить пароль</string>
+    <string name="change_error_mismatch">Пароли не совпадают</string>
+    <string name="change_error_policy">Пароль: минимум 8 символов, буква и цифра</string>
+    <string name="change_error_generic">Не удалось сменить пароль</string>
+    <string name="change_error_network">Нет соединения с сервером</string>
+    <string name="change_forced_block">Сначала смените пароль</string>
+</resources>
