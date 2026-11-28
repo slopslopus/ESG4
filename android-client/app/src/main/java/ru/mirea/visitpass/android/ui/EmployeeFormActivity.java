@@ -14,6 +14,8 @@ import retrofit2.Response;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeDto;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
+import ru.mirea.visitpass.android.model.UserDto;
+import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.ErrorParser;
@@ -52,8 +54,14 @@ public class EmployeeFormActivity extends SessionAwareActivity {
         if (employeeId != null) {
             load();
         }
-
         Button save = findViewById(R.id.employee_save);
+        if (!isAdmin()) {
+            save.setVisibility(View.GONE);
+            fullName.setEnabled(false);
+            department.setEnabled(false);
+            role.setEnabled(false);
+            Ui.toast(this, getString(R.string.employees_admin_only));
+        }
         save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -149,5 +157,17 @@ public class EmployeeFormActivity extends SessionAwareActivity {
             }
         }
         return 0;
+    }
+    private static boolean isAdmin() {
+        UserDto user = SessionManager.get().getUser();
+        if (user == null || user.roles == null) {
+            return false;
+        }
+        for (String r : user.roles) {
+            if ("ADMIN".equalsIgnoreCase(r)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

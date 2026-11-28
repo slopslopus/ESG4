@@ -109,10 +109,17 @@ public class AuditActivity extends SessionAwareActivity {
         }
         String q = queryInput.getText().toString().trim();
         String type = (String) typeSpinner.getSelectedItem();
-        String sort = (String) sortSpinner.getSelectedItem();
+        String sortValue = (String) sortSpinner.getSelectedItem();
+        String sort = "createdAt";
+        String dir = "desc";
+        if (sortValue != null && sortValue.contains(",")) {
+            String[] parts = sortValue.split(",", 2);
+            sort = parts[0];
+            dir = parts[1];
+        }
         api.audit(q.isEmpty() ? null : q,
                 type == null || type.isEmpty() ? null : type,
-                page, PAGE_SIZE, sort).enqueue(
+                page, PAGE_SIZE, sort, dir).enqueue(
                 new Callback<Page<AuditEventDto>>() {
                     @Override
                     public void onResponse(

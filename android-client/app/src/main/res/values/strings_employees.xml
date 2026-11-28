@@ -11,4 +11,5 @@
     <string name="employees_error_network">Нет соединения</string>
     <string name="employees_empty_list">Сотрудников нет</string>
     <string name="employees_error_validation">ФИО 2–150, отдел 2–100</string>
+    <string name="employees_admin_only">Только для чтения: нужен ADMIN</string>
 </resources>

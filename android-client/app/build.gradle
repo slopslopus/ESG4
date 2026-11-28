@@ -7,7 +7,7 @@ def releaseApiUrl = findProperty('VISITPASS_API_URL') ?: 'https://example.invali
 
 android {
     namespace 'ru.mirea.visitpass.android'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId 'ru.mirea.visitpass.android'

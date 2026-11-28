@@ -133,23 +133,7 @@ public class RequestListActivity extends SessionAwareActivity
         csv.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(RequestListActivity.this,
-                        CsvActivity.class);
-                intent.putExtra(EXTRA_FILTER_Q, fQ);
-                intent.putExtra(EXTRA_FILTER_STATUS, fStatus);
-                if (fEscort != null) {
-                    intent.putExtra(EXTRA_FILTER_ESCORT, fEscort);
-                }
-                intent.putExtra(EXTRA_FILTER_RISK, fRisk);
-                intent.putExtra(EXTRA_FILTER_TAG, fTag);
-                intent.putExtra(EXTRA_FILTER_ARCHIVED, fArchived);
-                if (fMinGuests != null) {
-                    intent.putExtra(EXTRA_FILTER_MIN, fMinGuests);
-                }
-                if (fMaxGuests != null) {
-                    intent.putExtra(EXTRA_FILTER_MAX, fMaxGuests);
-                }
-                startActivity(intent);
+                openCsv();
             }
         });
 
@@ -159,8 +143,7 @@ public class RequestListActivity extends SessionAwareActivity
             fab.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    startActivity(new Intent(RequestListActivity.this,
-                            RequestFormActivity.class));
+                    openCreate();
                 }
             });
         } else {
@@ -168,6 +151,59 @@ public class RequestListActivity extends SessionAwareActivity
         }
 
         load();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        getMenuInflater().inflate(R.menu.request_list_menu, menu);
+        android.view.MenuItem create = menu.findItem(R.id.action_create);
+        if (create != null) {
+            create.setVisible(canWrite());
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_filter) {
+            showFilterDialog();
+            return true;
+        }
+        if (id == R.id.action_csv) {
+            openCsv();
+            return true;
+        }
+        if (id == R.id.action_create) {
+            openCreate();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void openCreate() {
+        startActivity(new Intent(RequestListActivity.this,
+                RequestFormActivity.class));
+    }
+
+    private void openCsv() {
+        Intent intent = new Intent(RequestListActivity.this,
+                CsvActivity.class);
+        intent.putExtra(EXTRA_FILTER_Q, fQ);
+        intent.putExtra(EXTRA_FILTER_STATUS, fStatus);
+        if (fEscort != null) {
+            intent.putExtra(EXTRA_FILTER_ESCORT, fEscort);
+        }
+        intent.putExtra(EXTRA_FILTER_RISK, fRisk);
+        intent.putExtra(EXTRA_FILTER_TAG, fTag);
+        intent.putExtra(EXTRA_FILTER_ARCHIVED, fArchived);
+        if (fMinGuests != null) {
+            intent.putExtra(EXTRA_FILTER_MIN, fMinGuests);
+        }
+        if (fMaxGuests != null) {
+            intent.putExtra(EXTRA_FILTER_MAX, fMaxGuests);
+        }
+        startActivity(intent);
     }
 
     @Override

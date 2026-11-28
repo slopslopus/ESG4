@@ -179,5 +179,6 @@ public interface VisitPassApi {
             @Query("eventType") String eventType,
             @Query("page") int page,
             @Query("size") int size,
-            @Query("sort") String sort);
+            @Query("sort") String sort,
+            @Query("dir") String dir);
 }
