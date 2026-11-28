@@ -1,5 +1,3 @@
-/* KR3 Web UI — vanilla JS + fetch against frozen REST contract (spec §4).
- * Tokens in localStorage (course assumption). No build step. */
 'use strict';
 
 const API = '';
@@ -10,7 +8,7 @@ const state = {
   reqPage: 0, usersPage: 0, auditPage: 0,
   lastReqFilter: null, lastAuditFilter: null,
   currentReqId: null,
-  employees: [], // cached GET /api/employees (active) for dropdowns
+  employees: [],
 };
 
 function roles() { return (state.user && state.user.roles) || []; }
@@ -79,7 +77,7 @@ async function api(path, opts = {}) {
   let res = await fetch(API + path, Object.assign({}, opts, { headers }));
   if (res.status === 403) {
     let msg = '';
-    try { msg = (await res.clone().json()).message || ''; } catch (_) { /* ignore */ }
+    try { msg = (await res.clone().json()).message || ''; } catch (_) { }
     if (msg === 'Password change required') { needPasswordChange(); return res; }
   }
   if (res.status === 401 && !opts._retried && !path.startsWith('/api/auth/')) {
@@ -114,7 +112,7 @@ async function tryRefresh() {
 async function jsonOrThrow(res, ctx) {
   if (!res.ok) {
     let msg = 'HTTP ' + res.status;
-    try { const e = await res.json(); msg = e.message || msg; } catch (_) { /* ignore */ }
+    try { const e = await res.json(); msg = e.message || msg; } catch (_) { }
     if (res.status === 409) msg = 'Конфликт версий, обновите карточку: ' + msg;
     if (ctx) msg = ctx + ': ' + msg;
     throw new Error(msg);
@@ -124,7 +122,6 @@ async function jsonOrThrow(res, ctx) {
   return ct.includes('json') ? res.json() : res.text();
 }
 
-/* ---------- login ---------- */
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -175,7 +172,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
       method: 'POST',
       body: JSON.stringify({ refreshToken: localStorage.getItem(LS.refresh) }),
     });
-  } catch (_) { /* ignore */ }
+  } catch (_) { }
   logoutLocal();
 });
 
@@ -191,7 +188,6 @@ document.querySelectorAll('#tabs [data-screen]').forEach(b => {
   });
 });
 
-/* ---------- employees cache (dropdowns) ---------- */
 async function refreshEmployeeCache() {
   try {
     const res = await api('/api/employees?active=true');
@@ -221,7 +217,6 @@ function fillEmployeeSelects() {
   filt.value = keep || '';
 }
 
-/* ---------- requests list ---------- */
 function currentReqQuery(page) {
   const fd = new FormData(document.getElementById('reqFilters'));
   const p = new URLSearchParams();
@@ -368,7 +363,6 @@ document.getElementById('bulkTagBtn').addEventListener('click', async () => {
   } catch (ex) { err.textContent = ex.message; }
 });
 
-/* ---------- request card ---------- */
 document.getElementById('newReqBtn').addEventListener('click', () => {
   document.getElementById('reqForm').reset();
   document.querySelector('#reqForm [name=id]').value = '';
@@ -503,7 +497,7 @@ async function loadNotes(id) {
   const notes = Array.isArray(data) ? data : (data.content || []);
   for (const n of notes) {
     const li = document.createElement('li');
-    li.innerHTML = (n.pinned ? '📌 ' : '') + esc(n.text) +
+    li.innerHTML = (n.pinned ? '[PINNED] ' : '') + esc(n.text) +
       ' <small>' + esc(n.authorName || '') + ' ' + esc(n.createdAt || '') + '</small> ';
     if (canEdit()) {
       const editB = document.createElement('button');
@@ -553,7 +547,6 @@ document.getElementById('noteForm').addEventListener('submit', async (e) => {
   } catch (ex) { err.textContent = ex.message; }
 });
 
-/* ---------- employees ---------- */
 async function loadEmployees() {
   const err = document.getElementById('empError');
   err.textContent = '';
@@ -618,7 +611,6 @@ document.getElementById('empForm').addEventListener('submit', async (e) => {
   } catch (ex) { err.textContent = ex.message; }
 });
 
-/* ---------- CSV ---------- */
 document.getElementById('csvPreviewForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -656,7 +648,6 @@ document.getElementById('csvApplyForm').addEventListener('submit', async (e) => 
   } catch (ex) { info.textContent = ex.message; }
 });
 
-/* ---------- analytics ---------- */
 async function loadAnalytics() {
   const err = document.getElementById('anError');
   err.textContent = '';
@@ -696,7 +687,6 @@ async function loadAnalytics() {
   } catch (ex) { err.textContent = ex.message; }
 }
 
-/* ---------- users (ADMIN): CRUD + reset-password ---------- */
 async function loadUsers() {
   const err = document.getElementById('usersError');
   err.textContent = '';
@@ -782,7 +772,6 @@ document.getElementById('userForm').addEventListener('submit', async (e) => {
   } catch (ex) { err.textContent = ex.message; }
 });
 
-/* ---------- audit (ADMIN) ---------- */
 function currentAuditQuery(page) {
   const fd = new FormData(document.getElementById('auditFilters'));
   const p = new URLSearchParams();
@@ -827,7 +816,6 @@ document.getElementById('auditNext').addEventListener('click', () => {
   state.auditPage++; loadAudit();
 });
 
-/* ---------- init ---------- */
 if (state.user && localStorage.getItem(LS.access)) {
   setLoggedIn(state.user);
   show('requests');

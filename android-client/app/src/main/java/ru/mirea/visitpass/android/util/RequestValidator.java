@@ -5,7 +5,6 @@ import java.time.LocalTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Pure-Java client-side validation mirroring backend CreateRequestDto rules. */
 public final class RequestValidator {
 
     private RequestValidator() {

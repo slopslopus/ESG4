@@ -166,7 +166,6 @@ public class ChangePasswordActivity extends SessionAwareActivity {
                                 });
             }
         } catch (Exception e) {
-            // Best-effort: ignore, wipe follows anyway.
         }
     }
 }

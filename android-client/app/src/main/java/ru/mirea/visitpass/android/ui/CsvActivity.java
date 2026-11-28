@@ -285,9 +285,6 @@ public class CsvActivity extends SessionAwareActivity {
                         }
                         final InputStream in =
                                 response.body().byteStream();
-                        // Streaming body must be consumed off the main
-                        // thread: socket reads there throw
-                        // NetworkOnMainThreadException and truncate output.
                         new Thread(new Runnable() {
                             @Override
                             public void run() {

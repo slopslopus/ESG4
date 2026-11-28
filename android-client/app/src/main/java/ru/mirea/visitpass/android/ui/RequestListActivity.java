@@ -390,7 +390,7 @@ public class RequestListActivity extends SessionAwareActivity
         setupSpinner(risk, riskRuItems());
         setupSpinner(archived, new String[]{"Активные", "Архив", "Все"});
         setupSpinner(sort, new String[]{"Дата визита", "Создана", "Гости"});
-        setupSpinner(dir, new String[]{"↑", "↓"});
+        setupSpinner(dir, new String[]{"По возрастанию", "По убыванию"});
         status.setSelection(indexOf(STATUS_VALUES, fStatus, 0));
         escort.setChecked(fEscort != null && fEscort);
         risk.setSelection(indexOf(RISK_VALUES, fRisk, 0));

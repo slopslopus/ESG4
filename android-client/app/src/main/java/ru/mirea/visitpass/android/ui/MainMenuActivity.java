@@ -25,7 +25,6 @@ import ru.mirea.visitpass.android.util.Ui;
 
 public class MainMenuActivity extends SessionAwareActivity {
 
-    // Extras contract for Tasks 5+: authenticated user snapshot passed to menu.
     public static final String EXTRA_USER_ID = "ru.mirea.visitpass.USER_ID";
     public static final String EXTRA_USER_NAME = "ru.mirea.visitpass.USER_NAME";
     public static final String EXTRA_USER_EMAIL = "ru.mirea.visitpass.USER_EMAIL";
@@ -184,7 +183,6 @@ public class MainMenuActivity extends SessionAwareActivity {
                 return;
             }
         } catch (Exception e) {
-            // Best-effort: fall through to wipe.
         }
         finishLogout();
     }

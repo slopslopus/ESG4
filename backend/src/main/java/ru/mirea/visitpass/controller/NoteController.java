@@ -74,8 +74,6 @@ public class NoteController {
     return bulk.bulk(dto);
   }
 
-  // Manual role check in the style of RequestController: SecurityConfig is
-  // owned by another lane, so @PreAuthorize is not enabled from here.
   private static void requireAny(String... allowed) {
     Authentication auth =
         SecurityContextHolder.getContext().getAuthentication();

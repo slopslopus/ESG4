@@ -2,7 +2,6 @@ package ru.mirea.visitpass.android.util;
 
 import java.util.Locale;
 
-/** Pure-Java Russian labels for status/risk/date/numbers. */
 public final class UiFormat {
 
     private UiFormat() {
