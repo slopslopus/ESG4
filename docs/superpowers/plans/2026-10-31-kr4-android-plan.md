@@ -31,7 +31,7 @@
 ### Task 1: Репозиторий + backend-снапшот + Gradle-скелет
 
 **Files:**
-- Copy: ESG3 `backend/`, `.env.example` → ESG4 (команда в Global Constraints; `.env`, `target/`, `.superpowers/` в архив не попадают).
+- Copy: ESG3 `backend/`, `.env.example` -> ESG4 (команда в Global Constraints; `.env`, `target/`, `.superpowers/` в архив не попадают).
 - Create: `README.md`, `android-client/settings.gradle`, `android-client/build.gradle`, `android-client/gradle.properties`, `android-client/app/build.gradle`, `android-client/settings` wrapper (gradle/wrapper/*, gradlew), `android-client/app/src/main/AndroidManifest.xml`, `android-client/app/src/debug/AndroidManifest.xml`, `android-client/app/src/debug/res/xml/network_security_config.xml`, `android-client/app/src/main/res/values/{colors.xml,themes.xml}`, `android-client/app/proguard-rules.pro`, заглушка `MainActivity.java + activity_main.xml` («VisitPass», для проверки сборки).
 
 **Interfaces:**
@@ -39,9 +39,9 @@
 - Produces: собираемый скелет; `VISITPASS_DEBUG_API_URL` (дефолт `http://10.0.2.2:8080/api/`), `VISITPASS_API_URL` (дефолт `https://example.invalid/api/`).
 
 - [ ] **Step 1: Копия backend.** Команда из Global Constraints. Записать SHA `5007f87` в README.
-- [ ] **Step 2: Gradle-скелет.** Файлы из ТЗ дословно, переименовать `STUDENTHUB_*` → `VISITPASS_*`, namespace `ru.mirea.visitpass.android`, rootProject `VisitPassAndroid`.
-- [ ] **Step 3: Сборка.** `cd android-client && ./gradlew assembleDebug` → BUILD SUCCESSFUL, APK в `app/build/outputs/apk/debug/`.
-- [ ] **Step 4: Backend из ESG4.** `cd backend && docker compose --env-file ../.env up -d --build --wait` → `curl /actuator/health` UP. `../.env` — скопировать из `.env.example` и заполнить (секреты по README ESG3); в коммит НЕ включать. Оставить поднятым.
+- [ ] **Step 2: Gradle-скелет.** Файлы из ТЗ дословно, переименовать `STUDENTHUB_*` -> `VISITPASS_*`, namespace `ru.mirea.visitpass.android`, rootProject `VisitPassAndroid`.
+- [ ] **Step 3: Сборка.** `cd android-client && ./gradlew assembleDebug` -> BUILD SUCCESSFUL, APK в `app/build/outputs/apk/debug/`.
+- [ ] **Step 4: Backend из ESG4.** `cd backend && docker compose --env-file ../.env up -d --build --wait` -> `curl /actuator/health` UP. `../.env` — скопировать из `.env.example` и заполнить (секреты по README ESG3); в коммит НЕ включать. Оставить поднятым.
 - [ ] **Step 5: Коммит.** `git add -A` (кроме `.env`!) `git commit -m "chore: ESG4 snapshot + android skeleton"`.
 
 ### Task 2: DTO + Retrofit-интерфейс + ошибки
@@ -52,11 +52,11 @@
 
 **Interfaces:**
 - Consumes: спека §5 (точные имена полей/путей/статусов).
-- Produces: `VisitPassApi` + DTO для всех задач; `ErrorParser.parse(Response<?>) → ApiError`.
+- Produces: `VisitPassApi` + DTO для всех задач; `ErrorParser.parse(Response<?>) -> ApiError`.
 
 - [ ] **Step 1: DTO.** Все поля — имена JSON ESG3 1:1; даты/enum/UUID — `String`; Page читает `content,totalElements,totalPages,number,size`.
 - [ ] **Step 2: Интерфейс.** 32 метода, пути спеки §5.2; `@Query`/`@Path`/`@Body`/`@Multipart`; export — `@Streaming ResponseBody`; bulk/import — точные тела.
-- [ ] **Step 3: Проверка.** `./gradlew :app:assembleDebug` → SUCCESS.
+- [ ] **Step 3: Проверка.** `./gradlew :app:assembleDebug` -> SUCCESS.
 - [ ] **Step 4: Коммит.** `git commit -m "feat: android DTOs and Retrofit API"`.
 
 ### Task 3: Сессия + шифрование + сеть
@@ -67,11 +67,11 @@
 
 **Interfaces:**
 - Consumes: Task 2 (`VisitPassApi`, DTO auth), спека §6, §7.
-- Produces: `ApiClient.get() → VisitPassApi`, `SessionManager` (login/logout/wipe/listeners), `TokenStorage` (save/load/clear).
+- Produces: `ApiClient.get() -> VisitPassApi`, `SessionManager` (login/logout/wipe/listeners), `TokenStorage` (save/load/clear).
 
-- [ ] **Step 1: Тест политики.** Красный → зелёный (`:app:testDebugUnitTest --tests PasswordPolicyTest`). Плюс ручная проверка TokenStorage в эмуляторе: save→load round-trip и clear (шаг 3).
-- [ ] **Step 2: Реализация.** Single-flight: второй поток ждёт монитор и переиспользует свежий токен; провал → wipe+listeners.
-- [ ] **Step 3: Проверка.** `assembleDebug` + `testDebugUnitTest` → PASS. Keystore round-trip проверен в эмуляторе (install APK Task 1 + `adb shell` smoke через временную debug-кнопку ИЛИ отложен до Task 4 login — зафиксировать выбор в отчёте).
+- [ ] **Step 1: Тест политики.** Красный -> зелёный (`:app:testDebugUnitTest --tests PasswordPolicyTest`). Плюс ручная проверка TokenStorage в эмуляторе: save->load round-trip и clear (шаг 3).
+- [ ] **Step 2: Реализация.** Single-flight: второй поток ждёт монитор и переиспользует свежий токен; провал -> wipe+listeners.
+- [ ] **Step 3: Проверка.** `assembleDebug` + `testDebugUnitTest` -> PASS. Keystore round-trip проверен в эмуляторе (install APK Task 1 + `adb shell` smoke через временную debug-кнопку ИЛИ отложен до Task 4 login — зафиксировать выбор в отчёте).
 - [ ] **Step 4: Коммит.** `git commit -m "feat: android session, keystore, network"`.
 
 ### Task 4: Вход + меню + аналитика + смена пароля
@@ -84,7 +84,7 @@
 - Consumes: Task 3 (сессия, сеть), спека §8 (Login/ChangePassword/MainMenu/Analytics).
 - Produces: точки входа `MainMenuActivity`, готовые экраны для навигации.
 
-- [ ] **Step 1: Login.** Поля/кнопка/ошибка; `clientType:"NATIVE"` в теле; `mustChangePassword` → смена пароля; silent-refresh при старте.
+- [ ] **Step 1: Login.** Поля/кнопка/ошибка; `clientType:"NATIVE"` в теле; `mustChangePassword` -> смена пароля; silent-refresh при старте.
 - [ ] **Step 2: Меню + гейты.** Пункты по ролям (users/audit только ADMIN — скрыты остальным); инфо пользователя; выход.
 - [ ] **Step 3: Аналитика.** 8 блоков из `/summary`, таблицы разбивок.
 - [ ] **Step 4: Эмулятор.** APK ставится, вход test-ролями, аналитика сходится с curl, рестарт приложения восстанавливает сессию.
@@ -94,13 +94,13 @@
 
 **Files:**
 - Create: `ui/{RequestListActivity,RequestCardActivity,RequestFormActivity}.java`, `ui/adapter/RequestAdapter.java`, `util/{RequestValidator.java,UiFormat.java}`, layout 4 шт + строки `strings_requests.xml`.
-- Test: `test/.../{RequestValidatorTest,UiFormatTest}.java` (диапазоны/окно времени/теги; маппинг SUBMITTED→«Подана»…, LOW/MEDIUM/HIGH→русские).
+- Test: `test/.../{RequestValidatorTest,UiFormatTest}.java` (диапазоны/окно времени/теги; маппинг SUBMITTED->«Подана»…, LOW/MEDIUM/HIGH->русские).
 
 **Interfaces:**
 - Consumes: Tasks 2–4, спека §5.3, §8 (RequestList/Card/Form).
 - Produces: CRUD заявок в UI; `RequestValidator`/`UiFormat` для Task 7.
 
-- [ ] **Step 1: Тесты.** Красные: валидатор (пустые обязательные, гости 0/51, окно 07:00, теги ` A,,B `→`[a,b]`), форматтер (все статусы+риски). FAIL ожидаем.
+- [ ] **Step 1: Тесты.** Красные: валидатор (пустые обязательные, гости 0/51, окно 07:00, теги ` A,,B `->`[a,b]`), форматтер (все статусы+риски). FAIL ожидаем.
 - [ ] **Step 2: Список.** RecyclerView + SwipeRefresh + пагинация (страница/всего, size 20) + фильтр (10 параметров + сортировка + сброс) + переход в карточку.
 - [ ] **Step 3: Карточка.** Все поля §8, архив/восстановление, 409-диалог с обновлением.
 - [ ] **Step 4: Форма.** Спиннер сотрудников с backend, спиннер статуса, валидация до отправки, `version` на PUT.
@@ -129,7 +129,7 @@
 - Consumes: Tasks 2–3, 5 (`UiFormat`), спека §8 (Csv/Users/Audit).
 - Produces: все экраны ТЗ.
 
-- [ ] **Step 1: CSV.** SAF-пикер → preview (validCount + таблица ошибок) → CREATE_ONLY/UPSERT при 0 ошибок → итог; экспорт через SAF; пустой файл → ошибка, apply недоступен (Review Focus 5).
+- [ ] **Step 1: CSV.** SAF-пикер -> preview (validCount + таблица ошибок) -> CREATE_ONLY/UPSERT при 0 ошибок -> итог; экспорт через SAF; пустой файл -> ошибка, apply недоступен (Review Focus 5).
 - [ ] **Step 2: Users.** Список + создание (показ+копирование временного пароля) + правка + reset/disability (ADMIN).
 - [ ] **Step 3: Audit.** Поиск `q` + eventType + сортировка + пагинация, все 7 полей.
 - [ ] **Step 4: Прогон + коммит.** `git commit -m "feat: android csv users audit"`.
@@ -145,7 +145,7 @@
 - Produces: приложение без спиннеров-зависаний, крашей поворота, утечек токенов в лог.
 
 - [ ] **Step 1: Grep-аудит.** `grep -rn "Log\." app/src/main` — каждый вызов без токенов/паролей; HttpLoggingInterceptor отсутствует.
-- [ ] **Step 2: Состояния.** Пустые списки, ошибки сети текстом, 401→refresh→логин, 409-диалог везде где PUT.
+- [ ] **Step 2: Состояния.** Пустые списки, ошибки сети текстом, 401->refresh->логин, 409-диалог везде где PUT.
 - [ ] **Step 3: Поворот.** Эмулятор: поворот на списке/карточке/форме во время запроса — без крашей.
 - [ ] **Step 4: Коммит.** `git commit -m "fix: android robustness pass"`.
 
@@ -160,7 +160,7 @@
 - Produces: доказанная защита; правки — коммитами `fix:` по находкам.
 
 - [ ] **Step 1: Чистый стенд.** `down -v` + `up --build` из ESG4; backend здоров.
-- [ ] **Step 2: Чек-лист.** Все 18 пунктов §11: вход, рестарт-сессия, экраны, роли, CSV оба направления, смена пароля, выход. FAIL → фикс-коммит.
+- [ ] **Step 2: Чек-лист.** Все 18 пунктов §11: вход, рестарт-сессия, экраны, роли, CSV оба направления, смена пароля, выход. FAIL -> фикс-коммит.
 - [ ] **Step 3: README.** Адреса (эмулятор/физика через adb reverse), учётки из `.env.example`, команды.
 - [ ] **Step 4: Коммит.** `git commit -m "docs: KR4 defense checklist passed"`.
 
