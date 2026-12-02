@@ -8,14 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
 
-public class EmployeeAdapter
-        extends RecyclerView.Adapter<EmployeeAdapter.Holder> {
+public class EmployeeAdapter extends ItemListAdapter<EmployeeResponse, EmployeeAdapter.Holder> {
 
     public interface Listener {
         void onOpen(EmployeeResponse item);
@@ -23,19 +19,10 @@ public class EmployeeAdapter
         void onToggleActive(EmployeeResponse item);
     }
 
-    private final List<EmployeeResponse> items = new ArrayList<>();
     private final Listener listener;
 
     public EmployeeAdapter(Listener listener) {
         this.listener = listener;
-    }
-
-    public void setItems(List<EmployeeResponse> data) {
-        items.clear();
-        if (data != null) {
-            items.addAll(data);
-        }
-        notifyDataSetChanged();
     }
 
     @NonNull
@@ -66,11 +53,6 @@ public class EmployeeAdapter
                 }
                 return true;
             });
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
     }
 
     static class Holder extends RecyclerView.ViewHolder {

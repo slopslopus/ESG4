@@ -4,8 +4,8 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-
-
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -85,33 +85,40 @@ public class AnalyticsActivity extends SessionAwareActivity {
     }
 
     private void fillEmployee(AnalyticsResponse data) {
-        byEmployeeBox.removeAllViews();
-        if (data.byEmployee == null || data.byEmployee.isEmpty()) {
-            byEmployeeBox.addView(row(getString(R.string.analytics_empty)));
-            return;
+        List<String> lines = new ArrayList<>();
+        if (data.byEmployee != null) {
+            for (AnalyticsResponse.EmployeeStat stat : data.byEmployee) {
+                String name = stat.employeeName != null ? stat.employeeName : "-";
+                lines.add(name + " — " + stat.count);
+            }
         }
-        for (AnalyticsResponse.EmployeeStat stat : data.byEmployee) {
-            String name = stat.employeeName != null ? stat.employeeName : "-";
-            byEmployeeBox.addView(row(name + " — " + stat.count));
-        }
+        fillRows(byEmployeeBox, lines);
     }
 
     private void fillMap(LinearLayout box, Map<String, Long> map, boolean status) {
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : sorted(map).entrySet()) {
+            String label = status ? statusLabel(entry.getKey())
+                    : riskLabel(entry.getKey());
+            lines.add(label + " — " + entry.getValue());
+        }
+        fillRows(box, lines);
+    }
+
+    private void fillRows(LinearLayout box, List<String> lines) {
         box.removeAllViews();
-        if (map == null || map.isEmpty()) {
+        if (lines.isEmpty()) {
             box.addView(row(getString(R.string.analytics_empty)));
             return;
         }
-        for (Map.Entry<String, Long> entry : map.entrySet()) {
-            String label = status ? statusLabel(entry.getKey())
-                    : riskLabel(entry.getKey());
-            box.addView(row(label + " — " + entry.getValue()));
+        for (String line : lines) {
+            box.addView(row(line));
         }
     }
 
     private static Map<String, Long> sorted(Map<String, Long> map) {
         if (map == null) {
-            return null;
+            return new TreeMap<>();
         }
         return new TreeMap<>(map);
     }

@@ -1,6 +1,5 @@
 package ru.mirea.visitpass.android.security;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -66,13 +65,13 @@ public final class SessionManager {
     }
 
     private void fireSessionChanged() {
-        for (Listener listener : new ArrayList<>(listeners)) {
+        for (Listener listener : listeners) {
             listener.onSessionChanged();
         }
     }
 
     private void fireLoggedOut() {
-        for (Listener listener : new ArrayList<>(listeners)) {
+        for (Listener listener : listeners) {
             listener.onLoggedOut();
         }
     }

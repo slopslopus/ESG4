@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -17,20 +16,17 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import java.util.List;
 import java.util.Locale;
 
-import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.Page;
 import ru.mirea.visitpass.android.model.RequestResponse;
-import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.UiCallback;
-import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.RequestAdapter;
 import ru.mirea.visitpass.android.util.Ui;
+import ru.mirea.visitpass.android.util.UiFormat;
 
 public class RequestListActivity extends SessionAwareActivity
         implements RequestAdapter.Listener, RequestAdapter.SelectionListener,
@@ -82,17 +78,24 @@ public class RequestListActivity extends SessionAwareActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_request_list);
+        bindList();
+        bindPaging();
+        bindActions();
+        load();
+    }
 
+    private void bindList() {
         RecyclerView list = findViewById(R.id.request_list);
         list.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RequestAdapter(this);
         list.setAdapter(adapter);
-
         swipe = findViewById(R.id.request_swipe);
         swipe.setOnRefreshListener(() -> {
                 load();
             });
+    }
 
+    private void bindPaging() {
         pageText = findViewById(R.id.request_page_text);
         Button prev = findViewById(R.id.request_prev);
         Button next = findViewById(R.id.request_next);
@@ -108,17 +111,16 @@ public class RequestListActivity extends SessionAwareActivity
                     load();
                 }
             });
+    }
 
+    private void bindActions() {
         findViewById(R.id.request_filter).setOnClickListener(
                 v -> {
                         showFilterDialog();
                     });
-
-        Button csv = findViewById(R.id.request_csv);
-        csv.setOnClickListener(v -> {
+        findViewById(R.id.request_csv).setOnClickListener(v -> {
                 openCsv();
             });
-
         Button fab = findViewById(R.id.request_fab);
         if (canWrite()) {
             fab.setVisibility(View.VISIBLE);
@@ -128,8 +130,6 @@ public class RequestListActivity extends SessionAwareActivity
         } else {
             fab.setVisibility(View.GONE);
         }
-
-        load();
     }
 
     @Override
@@ -168,6 +168,11 @@ public class RequestListActivity extends SessionAwareActivity
     private void openCsv() {
         Intent intent = new Intent(RequestListActivity.this,
                 CsvActivity.class);
+        writeCsvExtras(intent);
+        startActivity(intent);
+    }
+
+    private void writeCsvExtras(Intent intent) {
         intent.putExtra(EXTRA_FILTER_Q, fQ);
         intent.putExtra(EXTRA_FILTER_STATUS, fStatus);
         if (fEscort != null) {
@@ -182,7 +187,6 @@ public class RequestListActivity extends SessionAwareActivity
         if (fMaxGuests != null) {
             intent.putExtra(EXTRA_FILTER_MAX, fMaxGuests);
         }
-        startActivity(intent);
     }
 
     @Override
@@ -231,38 +235,7 @@ public class RequestListActivity extends SessionAwareActivity
     private TextView selectionText;
 
     private void renderSelectionBar() {
-        if (selectionBar == null) {
-            android.widget.LinearLayout root =
-                    (android.widget.LinearLayout) findViewById(
-                            R.id.request_filter).getParent();
-            selectionBar = new android.widget.LinearLayout(this);
-            selectionBar.setOrientation(
-                    android.widget.LinearLayout.HORIZONTAL);
-            selectionText = new TextView(this);
-            android.widget.LinearLayout.LayoutParams textParams =
-                    new android.widget.LinearLayout.LayoutParams(0,
-                            android.widget.LinearLayout.LayoutParams
-                                    .WRAP_CONTENT, 1f);
-            selectionBar.addView(selectionText, textParams);
-            Button bulk = new Button(this);
-            bulk.setText(R.string.bulk_title);
-            bulk.setOnClickListener(v -> {
-                    java.util.ArrayList<String> ids =
-                            new java.util.ArrayList<>(
-                                    adapter.getSelectedIds());
-                    BulkDialog dialog = BulkDialog.newInstance(ids);
-                    dialog.show(getSupportFragmentManager(), "bulk");
-                });
-            Button cancel = new Button(this);
-            cancel.setText(android.R.string.cancel);
-            cancel.setOnClickListener(v -> {
-                    adapter.setSelectionMode(false);
-                    renderSelectionBar();
-                });
-            selectionBar.addView(bulk);
-            selectionBar.addView(cancel);
-            root.addView(selectionBar);
-        }
+        ensureSelectionBar();
         java.util.List<String> ids = adapter.getSelectedIds();
         selectionText.setText(getString(R.string.bulk_selected_fmt,
                 ids.size()));
@@ -270,18 +243,45 @@ public class RequestListActivity extends SessionAwareActivity
                 adapter.isSelectionMode() ? View.VISIBLE : View.GONE);
     }
 
+    private void ensureSelectionBar() {
+        if (selectionBar != null) {
+            return;
+        }
+        android.widget.LinearLayout root =
+                (android.widget.LinearLayout) findViewById(
+                        R.id.request_filter).getParent();
+        selectionBar = new android.widget.LinearLayout(this);
+        selectionBar.setOrientation(
+                android.widget.LinearLayout.HORIZONTAL);
+        selectionText = new TextView(this);
+        android.widget.LinearLayout.LayoutParams textParams =
+                new android.widget.LinearLayout.LayoutParams(0,
+                        android.widget.LinearLayout.LayoutParams
+                                .WRAP_CONTENT, 1f);
+        selectionBar.addView(selectionText, textParams);
+        Button bulk = new Button(this);
+        bulk.setText(R.string.bulk_title);
+        bulk.setOnClickListener(v -> showBulkDialog());
+        Button cancel = new Button(this);
+        cancel.setText(android.R.string.cancel);
+        cancel.setOnClickListener(v -> {
+                adapter.setSelectionMode(false);
+                renderSelectionBar();
+            });
+        selectionBar.addView(bulk);
+        selectionBar.addView(cancel);
+        root.addView(selectionBar);
+    }
+
+    private void showBulkDialog() {
+        java.util.ArrayList<String> ids = new java.util.ArrayList<>(
+                adapter.getSelectedIds());
+        BulkDialog.newInstance(ids).show(getSupportFragmentManager(), "bulk");
+    }
+
     private boolean canWrite() {
-        UserDto user = SessionManager.get().getUser();
-        if (user == null || user.roles == null) {
-            return false;
-        }
-        for (String role : user.roles) {
-            if ("OPERATOR".equalsIgnoreCase(role)
-                    || "ADMIN".equalsIgnoreCase(role)) {
-                return true;
-            }
-        }
-        return false;
+        return Roles.canWrite(
+                ru.mirea.visitpass.android.security.SessionManager.get().getUser());
     }
 
     private void load() {
@@ -341,72 +341,20 @@ public class RequestListActivity extends SessionAwareActivity
     private void showFilterDialog() {
         View view = LayoutInflater.from(this)
                 .inflate(R.layout.dialog_request_filter, null);
-        final EditText q = view.findViewById(R.id.filter_q);
-        final Spinner status = view.findViewById(R.id.filter_status);
-        final CheckBox escort = view.findViewById(R.id.filter_escort);
-        final Spinner risk = view.findViewById(R.id.filter_risk);
-        final EditText tag = view.findViewById(R.id.filter_tag);
-        final Spinner archived = view.findViewById(R.id.filter_archived);
-        final EditText minGuests = view.findViewById(R.id.filter_min_guests);
-        final EditText maxGuests = view.findViewById(R.id.filter_max_guests);
-        final Spinner sort = view.findViewById(R.id.filter_sort);
-        final Spinner dir = view.findViewById(R.id.filter_dir);
-
-        q.setText(fQ);
-        setupSpinner(status, statusRuItems());
-        setupSpinner(risk, riskRuItems());
-        setupSpinner(archived, new String[]{"Активные", "Архив", "Все"});
-        setupSpinner(sort, new String[]{"Дата визита", "Создана", "Гости"});
-        setupSpinner(dir, new String[]{"По возрастанию", "По убыванию"});
-        status.setSelection(indexOf(STATUS_VALUES, fStatus, 0));
-        escort.setChecked(fEscort != null && fEscort);
-        risk.setSelection(indexOf(RISK_VALUES, fRisk, 0));
-        tag.setText(fTag);
-        if (fMinGuests != null) {
-            minGuests.setText(String.valueOf(fMinGuests));
-        }
-        if (fMaxGuests != null) {
-            maxGuests.setText(String.valueOf(fMaxGuests));
-        }
-        archived.setSelection(indexOf(ARCHIVED_VALUES, fArchived, 0));
-        sort.setSelection(indexOf(SORT_VALUES, fSort, 0));
-        dir.setSelection(indexOf(DIR_VALUES, fDir, 0));
-
+        final FilterViews f = new FilterViews(view);
+        bindFilterViews(f);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.requests_filter_title)
                 .setView(view)
                 .setPositiveButton(R.string.requests_filter_apply,
                         (d, w) -> {
-                                fQ = q.getText().toString().trim();
-                                fStatus = STATUS_VALUES[status
-                                        .getSelectedItemPosition()];
-                                fEscort = escort.isChecked() ? Boolean.TRUE
-                                        : null;
-                                fRisk = RISK_VALUES[risk
-                                        .getSelectedItemPosition()];
-                                fTag = tag.getText().toString().trim();
-                                fArchived = ARCHIVED_VALUES[archived
-                                        .getSelectedItemPosition()];
-                                fMinGuests = parseIntOrNull(minGuests);
-                                fMaxGuests = parseIntOrNull(maxGuests);
-                                fSort = SORT_VALUES[sort
-                                        .getSelectedItemPosition()];
-                                fDir = DIR_VALUES[dir.getSelectedItemPosition()];
+                                collectFilters(f);
                                 page = 0;
                                 load();
                             })
                 .setNeutralButton(R.string.requests_filter_reset,
                         (d, w) -> {
-                                fQ = "";
-                                fStatus = "";
-                                fEscort = null;
-                                fRisk = "";
-                                fTag = "";
-                                fArchived = "active";
-                                fMinGuests = null;
-                                fMaxGuests = null;
-                                fSort = "visitDate";
-                                fDir = "asc";
+                                resetFilters();
                                 page = 0;
                                 load();
                             })
@@ -414,32 +362,77 @@ public class RequestListActivity extends SessionAwareActivity
                 .show();
     }
 
-    private void setupSpinner(Spinner spinner, String[] items) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, items);
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
+    private void bindFilterViews(FilterViews f) {
+        f.q.setText(fQ);
+        Forms.setup(this, f.status, statusRuItems());
+        Forms.setup(this, f.risk, riskRuItems());
+        Forms.setup(this, f.archived, new String[]{"Активные", "Архив", "Все"});
+        Forms.setup(this, f.sort, new String[]{"Дата визита", "Создана", "Гости"});
+        Forms.setup(this, f.dir, new String[]{"По возрастанию", "По убыванию"});
+        f.status.setSelection(Forms.indexOf(STATUS_VALUES, fStatus, 0));
+        f.escort.setChecked(fEscort != null && fEscort);
+        f.risk.setSelection(Forms.indexOf(RISK_VALUES, fRisk, 0));
+        f.tag.setText(fTag);
+        if (fMinGuests != null) {
+            f.minGuests.setText(String.valueOf(fMinGuests));
+        }
+        if (fMaxGuests != null) {
+            f.maxGuests.setText(String.valueOf(fMaxGuests));
+        }
+        f.archived.setSelection(Forms.indexOf(ARCHIVED_VALUES, fArchived, 0));
+        f.sort.setSelection(Forms.indexOf(SORT_VALUES, fSort, 0));
+        f.dir.setSelection(Forms.indexOf(DIR_VALUES, fDir, 0));
     }
 
-    private static int indexOf(String[] values, String current, int def) {
-        for (int i = 0; i < values.length; i++) {
-            if (values[i].equals(current)) {
-                return i;
-            }
-        }
-        return Math.min(def, values.length - 1);
+    private void collectFilters(FilterViews f) {
+        fQ = f.q.getText().toString().trim();
+        fStatus = STATUS_VALUES[f.status.getSelectedItemPosition()];
+        fEscort = f.escort.isChecked() ? Boolean.TRUE : null;
+        fRisk = RISK_VALUES[f.risk.getSelectedItemPosition()];
+        fTag = f.tag.getText().toString().trim();
+        fArchived = ARCHIVED_VALUES[f.archived.getSelectedItemPosition()];
+        fMinGuests = Forms.parseIntOrNull(f.minGuests);
+        fMaxGuests = Forms.parseIntOrNull(f.maxGuests);
+        fSort = SORT_VALUES[f.sort.getSelectedItemPosition()];
+        fDir = DIR_VALUES[f.dir.getSelectedItemPosition()];
     }
 
-    private static Integer parseIntOrNull(EditText field) {
-        String raw = field.getText().toString().trim();
-        if (raw.isEmpty()) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(raw);
-        } catch (NumberFormatException e) {
-            return null;
+    private void resetFilters() {
+        fQ = "";
+        fStatus = "";
+        fEscort = null;
+        fRisk = "";
+        fTag = "";
+        fArchived = "active";
+        fMinGuests = null;
+        fMaxGuests = null;
+        fSort = "visitDate";
+        fDir = "asc";
+    }
+
+    private static final class FilterViews {
+        final EditText q;
+        final Spinner status;
+        final CheckBox escort;
+        final Spinner risk;
+        final EditText tag;
+        final Spinner archived;
+        final EditText minGuests;
+        final EditText maxGuests;
+        final Spinner sort;
+        final Spinner dir;
+
+        FilterViews(View view) {
+            q = view.findViewById(R.id.filter_q);
+            status = view.findViewById(R.id.filter_status);
+            escort = view.findViewById(R.id.filter_escort);
+            risk = view.findViewById(R.id.filter_risk);
+            tag = view.findViewById(R.id.filter_tag);
+            archived = view.findViewById(R.id.filter_archived);
+            minGuests = view.findViewById(R.id.filter_min_guests);
+            maxGuests = view.findViewById(R.id.filter_max_guests);
+            sort = view.findViewById(R.id.filter_sort);
+            dir = view.findViewById(R.id.filter_dir);
         }
     }
 
@@ -457,17 +450,6 @@ public class RequestListActivity extends SessionAwareActivity
         if (TextUtils.isEmpty(status)) {
             return "Все";
         }
-        switch (status.toUpperCase(Locale.US)) {
-            case "SUBMITTED":
-                return "Подана";
-            case "ISSUED":
-                return "Выдана";
-            case "COMPLETED":
-                return "Завершена";
-            case "CANCELLED":
-                return "Отменена";
-            default:
-                return status;
-        }
+        return UiFormat.statusRu(status);
     }
 }

@@ -67,25 +67,26 @@ public class CsvActivity extends SessionAwareActivity {
         setApplyEnabled(false);
 
         findViewById(R.id.csv_import_button).setOnClickListener(
-                v -> {
-                    Intent intent = new Intent(
-                            Intent.ACTION_OPEN_DOCUMENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.setType("*/*");
-                    startActivityForResult(intent, PICK_IMPORT);
-                });
+                v -> pickImportFile());
         applyCreateButton.setOnClickListener(v -> applyImport("CREATE_ONLY"));
         applyUpsertButton.setOnClickListener(v -> applyImport("UPSERT"));
         findViewById(R.id.csv_export_button).setOnClickListener(
-                v -> {
-                    Intent intent = new Intent(
-                            Intent.ACTION_CREATE_DOCUMENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.setType("text/csv");
-                    intent.putExtra(Intent.EXTRA_TITLE,
-                            "requests.csv");
-                    startActivityForResult(intent, CREATE_EXPORT);
-                });
+                v -> pickExportFile());
+    }
+
+    private void pickImportFile() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(intent, PICK_IMPORT);
+    }
+
+    private void pickExportFile() {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("text/csv");
+        intent.putExtra(Intent.EXTRA_TITLE, "requests.csv");
+        startActivityForResult(intent, CREATE_EXPORT);
     }
 
     @Override
@@ -198,30 +199,10 @@ public class CsvActivity extends SessionAwareActivity {
 
     private void onExportTarget(final Uri uri) {
         setStatus(getString(R.string.csv_export_loading));
-        Intent src = getIntent();
-        String q = strOrNull(src, RequestListActivity.EXTRA_FILTER_Q);
-        String status = strOrNull(src,
-                RequestListActivity.EXTRA_FILTER_STATUS);
-        Boolean escort = null;
-        if (src.hasExtra(RequestListActivity.EXTRA_FILTER_ESCORT)) {
-            escort = src.getBooleanExtra(
-                    RequestListActivity.EXTRA_FILTER_ESCORT, false);
-        }
-        String risk = strOrNull(src,
-                RequestListActivity.EXTRA_FILTER_RISK);
-        String tag = strOrNull(src,
-                RequestListActivity.EXTRA_FILTER_TAG);
-        String archived = strOrNull(src,
-                RequestListActivity.EXTRA_FILTER_ARCHIVED);
-        if (archived == null) {
-            archived = "active";
-        }
-        Integer min = intOrNull(src,
-                RequestListActivity.EXTRA_FILTER_MIN);
-        Integer max = intOrNull(src,
-                RequestListActivity.EXTRA_FILTER_MAX);
-        api.exportRequests(q, null, status, escort, risk, tag, archived,
-                min, max).enqueue(new UiCallback<ResponseBody>(CsvActivity.this) {
+        ExportArgs args = ExportArgs.from(getIntent());
+        api.exportRequests(args.q, null, args.status, args.escort, args.risk,
+                args.tag, args.archived, args.min, args.max)
+                .enqueue(new UiCallback<ResponseBody>(CsvActivity.this) {
                     @Override
                     protected void onOk(ResponseBody body) {
                         final InputStream in = body.byteStream();
@@ -248,6 +229,42 @@ public class CsvActivity extends SessionAwareActivity {
                                 getString(R.string.csv_network_error));
                     }
                 });
+    }
+
+    private static final class ExportArgs {
+        String q;
+        String status;
+        Boolean escort;
+        String risk;
+        String tag;
+        String archived = "active";
+        Integer min;
+        Integer max;
+
+        static ExportArgs from(Intent src) {
+            ExportArgs args = new ExportArgs();
+            args.q = strOrNull(src, RequestListActivity.EXTRA_FILTER_Q);
+            args.status = strOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_STATUS);
+            if (src.hasExtra(RequestListActivity.EXTRA_FILTER_ESCORT)) {
+                args.escort = src.getBooleanExtra(
+                        RequestListActivity.EXTRA_FILTER_ESCORT, false);
+            }
+            args.risk = strOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_RISK);
+            args.tag = strOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_TAG);
+            String archived = strOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_ARCHIVED);
+            if (archived != null) {
+                args.archived = archived;
+            }
+            args.min = intOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_MIN);
+            args.max = intOrNull(src,
+                    RequestListActivity.EXTRA_FILTER_MAX);
+            return args;
+        }
     }
 
     private static String strOrNull(Intent src, String key) {

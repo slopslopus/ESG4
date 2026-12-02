@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -50,9 +49,9 @@ public class AuditActivity extends SessionAwareActivity {
         sortSpinner = findViewById(R.id.audit_sort);
         pageText = findViewById(R.id.audit_page);
 
-        typeSpinner.setAdapter(simpleAdapter(TYPES));
-        sortSpinner.setAdapter(simpleAdapter(new String[]{
-                "createdAt,desc", "createdAt,asc"}));
+        Forms.setup(this, typeSpinner, TYPES);
+        Forms.setup(this, sortSpinner, new String[]{
+                "createdAt,desc", "createdAt,asc"});
 
         RecyclerView list = findViewById(R.id.audit_list);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -79,14 +78,6 @@ public class AuditActivity extends SessionAwareActivity {
                     }
                 });
         load();
-    }
-
-    private ArrayAdapter<String> simpleAdapter(String[] values) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_item, values);
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        return adapter;
     }
 
     private void load() {

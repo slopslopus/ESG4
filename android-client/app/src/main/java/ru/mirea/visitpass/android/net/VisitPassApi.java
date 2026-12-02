@@ -82,8 +82,7 @@ public interface VisitPassApi {
     Call<RequestResponse> createRequest(@Body CreateRequestDto body);
 
     @PUT("requests/{id}")
-    Call<RequestResponse> updateRequest(
-            @Path("id") String id, @Body UpdateRequestDto body);
+    Call<RequestResponse> updateRequest(@Path("id") String id, @Body UpdateRequestDto body);
 
     @DELETE("requests/{id}")
     Call<RequestResponse> archiveRequest(@Path("id") String id);
@@ -98,12 +97,10 @@ public interface VisitPassApi {
     Call<List<NoteResponse>> listNotes(@Path("id") String id);
 
     @POST("requests/{id}/notes")
-    Call<NoteResponse> createNote(
-            @Path("id") String id, @Body NoteDto body);
+    Call<NoteResponse> createNote(@Path("id") String id, @Body NoteDto body);
 
     @PUT("requests/notes/{noteId}")
-    Call<NoteResponse> updateNote(
-            @Path("noteId") String noteId, @Body NoteDto body);
+    Call<NoteResponse> updateNote(@Path("noteId") String noteId, @Body NoteDto body);
 
     @DELETE("requests/notes/{noteId}")
     Call<Void> deleteNote(@Path("noteId") String noteId);
@@ -112,8 +109,7 @@ public interface VisitPassApi {
     Call<BulkResponse> bulk(@Body BulkRequest body);
 
     @GET("employees")
-    Call<List<EmployeeResponse>> listEmployees(
-            @Query("active") Boolean active);
+    Call<List<EmployeeResponse>> listEmployees(@Query("active") Boolean active);
 
     @GET("employees/{id}")
     Call<EmployeeResponse> getEmployee(@Path("id") String id);
@@ -122,8 +118,7 @@ public interface VisitPassApi {
     Call<EmployeeResponse> createEmployee(@Body EmployeeDto body);
 
     @PUT("employees/{id}")
-    Call<EmployeeResponse> updateEmployee(
-            @Path("id") String id, @Body EmployeeDto body);
+    Call<EmployeeResponse> updateEmployee(@Path("id") String id, @Body EmployeeDto body);
 
     @POST("employees/{id}/enable")
     Call<EmployeeResponse> enableEmployee(@Path("id") String id);
@@ -153,22 +148,16 @@ public interface VisitPassApi {
 
     @Multipart
     @POST("requests/import/apply")
-    Call<ImportApply> importApply(
-            @Part MultipartBody.Part file,
-            @Query("mode") String mode);
+    Call<ImportApply> importApply(@Part MultipartBody.Part file, @Query("mode") String mode);
 
     @GET("admin/users")
-    Call<Page<UserResponse>> listUsers(
-            @Query("page") int page,
-            @Query("size") int size,
-            @Query("sort") String sort);
+    Call<Page<UserResponse>> listUsers(@Query("page") int page, @Query("size") int size, @Query("sort") String sort);
 
     @POST("admin/users")
     Call<CreateUserResponse> createUser(@Body CreateUserDto body);
 
     @PUT("admin/users/{id}")
-    Call<UserResponse> updateUser(
-            @Path("id") String id, @Body UpdateUserDto body);
+    Call<UserResponse> updateUser(@Path("id") String id, @Body UpdateUserDto body);
 
     @POST("admin/users/{id}/reset-password")
     Call<ResetPasswordResponse> resetPassword(@Path("id") String id);

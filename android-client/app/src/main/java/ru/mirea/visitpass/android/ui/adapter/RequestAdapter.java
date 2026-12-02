@@ -1,6 +1,5 @@
 package ru.mirea.visitpass.android.ui.adapter;
 
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,8 +18,7 @@ import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.RequestResponse;
 import ru.mirea.visitpass.android.util.UiFormat;
 
-public class RequestAdapter
-        extends RecyclerView.Adapter<RequestAdapter.Holder> {
+public class RequestAdapter extends ItemListAdapter<RequestResponse, RequestAdapter.Holder> {
 
     public interface Listener {
         void onOpen(RequestResponse item);
@@ -32,21 +30,12 @@ public class RequestAdapter
         void onSelectionChanged(List<String> ids);
     }
 
-    private final List<RequestResponse> items = new ArrayList<>();
     private final Listener listener;
     private final Set<String> selected = new HashSet<>();
     private boolean selectionMode;
 
     public RequestAdapter(Listener listener) {
         this.listener = listener;
-    }
-
-    public void setItems(List<RequestResponse> data) {
-        items.clear();
-        if (data != null) {
-            items.addAll(data);
-        }
-        notifyDataSetChanged();
     }
 
     @NonNull
@@ -86,11 +75,6 @@ public class RequestAdapter
             }
             return true;
         });
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
     }
 
     public void setSelectionMode(boolean mode) {
@@ -146,10 +130,4 @@ public class RequestAdapter
         }
     }
 
-    public static String tagsLine(RequestResponse item) {
-        if (item.tags == null || item.tags.isEmpty()) {
-            return "";
-        }
-        return TextUtils.join(", ", item.tags);
-    }
 }

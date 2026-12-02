@@ -1,6 +1,5 @@
 package ru.mirea.visitpass.android.ui;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -12,14 +11,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import retrofit2.Call;
-import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
-import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
-import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.EmployeeAdapter;
 import ru.mirea.visitpass.android.util.Ui;
 
@@ -46,15 +42,17 @@ public class EmployeeListActivity extends SessionAwareActivity
         Button create = findViewById(R.id.employees_create);
         if (isAdmin()) {
             create.setVisibility(View.VISIBLE);
-            create.setOnClickListener(v -> {
-                    startActivity(new Intent(EmployeeListActivity.this,
-                            EmployeeFormActivity.class));
-                });
+            create.setOnClickListener(v -> openCreate());
         } else {
             create.setVisibility(View.GONE);
         }
 
         load();
+    }
+
+    private void openCreate() {
+        startActivity(new Intent(EmployeeListActivity.this,
+                EmployeeFormActivity.class));
     }
 
     @Override
@@ -78,15 +76,8 @@ public class EmployeeListActivity extends SessionAwareActivity
         String action = item.active
                 ? getString(R.string.employees_disable)
                 : getString(R.string.employees_enable);
-        new AlertDialog.Builder(this)
-                .setTitle(item.fullName)
-                .setMessage(action + "?")
-                .setPositiveButton(android.R.string.ok,
-                        (d, w) -> {
-                                toggleActive(item);
-                            })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        Dialogs.confirm(this, item.fullName, action + "?",
+                () -> toggleActive(item));
     }
 
     private void toggleActive(EmployeeResponse item) {
@@ -137,15 +128,7 @@ public class EmployeeListActivity extends SessionAwareActivity
     }
 
     private static boolean isAdmin() {
-        UserDto user = SessionManager.get().getUser();
-        if (user == null || user.roles == null) {
-            return false;
-        }
-        for (String role : user.roles) {
-            if ("ADMIN".equalsIgnoreCase(role)) {
-                return true;
-            }
-        }
-        return false;
+        return Roles.isAdmin(ru.mirea.visitpass.android.security.SessionManager
+                .get().getUser());
     }
 }

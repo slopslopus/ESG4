@@ -2,18 +2,14 @@ package ru.mirea.visitpass.android.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
-
 
 import retrofit2.Call;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeDto;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
-import ru.mirea.visitpass.android.model.UserDto;
-import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
@@ -42,26 +38,26 @@ public class EmployeeFormActivity extends SessionAwareActivity {
         department = findViewById(R.id.employee_department);
         role = findViewById(R.id.employee_role);
 
-        ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ROLES);
-        roleAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        role.setAdapter(roleAdapter);
+        Forms.setup(this, role, ROLES);
 
         if (employeeId != null) {
             load();
         }
         Button save = findViewById(R.id.employee_save);
         if (!isAdmin()) {
-            save.setVisibility(View.GONE);
-            fullName.setEnabled(false);
-            department.setEnabled(false);
-            role.setEnabled(false);
-            Ui.toast(this, getString(R.string.employees_admin_only));
+            lockForViewer(save);
         }
         save.setOnClickListener(v -> {
                 save();
             });
+    }
+
+    private void lockForViewer(Button save) {
+        save.setVisibility(View.GONE);
+        fullName.setEnabled(false);
+        department.setEnabled(false);
+        role.setEnabled(false);
+        Ui.toast(this, getString(R.string.employees_admin_only));
     }
 
     private void load() {
@@ -74,7 +70,8 @@ public class EmployeeFormActivity extends SessionAwareActivity {
                     protected void onOk(EmployeeResponse item) {
                         fullName.setText(item.fullName);
                         department.setText(item.department);
-                        role.setSelection(indexOf(item.role));
+                        role.setSelection(Forms.indexOfIgnoreCase(ROLES,
+                                item.role, 0));
                     }
 
                     @Override
@@ -115,27 +112,8 @@ public class EmployeeFormActivity extends SessionAwareActivity {
         });
     }
 
-    private static int indexOf(String value) {
-        if (value == null) {
-            return 0;
-        }
-        for (int i = 0; i < ROLES.length; i++) {
-            if (ROLES[i].equalsIgnoreCase(value)) {
-                return i;
-            }
-        }
-        return 0;
-    }
     private static boolean isAdmin() {
-        UserDto user = SessionManager.get().getUser();
-        if (user == null || user.roles == null) {
-            return false;
-        }
-        for (String r : user.roles) {
-            if ("ADMIN".equalsIgnoreCase(r)) {
-                return true;
-            }
-        }
-        return false;
+        return Roles.isAdmin(ru.mirea.visitpass.android.security.SessionManager
+                .get().getUser());
     }
 }

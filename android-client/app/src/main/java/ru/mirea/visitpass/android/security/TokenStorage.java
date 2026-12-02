@@ -40,12 +40,8 @@ public class TokenStorage {
         SecretKey key = getOrCreateKey();
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(Cipher.ENCRYPT_MODE, key);
-        byte[] iv = cipher.getIV();
         byte[] encrypted = cipher.doFinal(refreshToken.getBytes("UTF-8"));
-        byte[] combined = new byte[GCM_IV_BYTES + encrypted.length];
-        System.arraycopy(iv, 0, combined, 0, GCM_IV_BYTES);
-        System.arraycopy(encrypted, 0, combined, GCM_IV_BYTES, encrypted.length);
-        String encoded = Base64.encodeToString(combined, Base64.NO_WRAP);
+        String encoded = Base64.encodeToString(combine(cipher.getIV(), encrypted), Base64.NO_WRAP);
         prefs.edit().putString(KEY_REFRESH, encoded).apply();
     }
 
@@ -55,21 +51,7 @@ public class TokenStorage {
             return null;
         }
         try {
-            SecretKey key = getKey();
-            if (key == null) {
-                throw new KeyLostException("Keystore key missing", null);
-            }
-            byte[] combined = Base64.decode(encoded, Base64.NO_WRAP);
-            if (combined.length <= GCM_IV_BYTES) {
-                throw new KeyLostException("Stored token too short", null);
-            }
-            byte[] iv = new byte[GCM_IV_BYTES];
-            byte[] encrypted = new byte[combined.length - GCM_IV_BYTES];
-            System.arraycopy(combined, 0, iv, 0, GCM_IV_BYTES);
-            System.arraycopy(combined, GCM_IV_BYTES, encrypted, 0, encrypted.length);
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
-            return new String(cipher.doFinal(encrypted), "UTF-8");
+            return decrypt(encoded);
         } catch (KeyLostException e) {
             clear();
             throw e;
@@ -77,6 +59,29 @@ public class TokenStorage {
             clear();
             throw new KeyLostException("Cannot decrypt stored token", e);
         }
+    }
+
+    private String decrypt(String encoded) throws Exception {
+        SecretKey key = getKey();
+        if (key == null) {
+            throw new KeyLostException("Keystore key missing", null);
+        }
+        byte[] combined = Base64.decode(encoded, Base64.NO_WRAP);
+        if (combined.length <= GCM_IV_BYTES) {
+            throw new KeyLostException("Stored token too short", null);
+        }
+        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+        cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, combined, 0, GCM_IV_BYTES));
+        byte[] encrypted = new byte[combined.length - GCM_IV_BYTES];
+        System.arraycopy(combined, GCM_IV_BYTES, encrypted, 0, encrypted.length);
+        return new String(cipher.doFinal(encrypted), "UTF-8");
+    }
+
+    private static byte[] combine(byte[] iv, byte[] encrypted) {
+        byte[] combined = new byte[GCM_IV_BYTES + encrypted.length];
+        System.arraycopy(iv, 0, combined, 0, GCM_IV_BYTES);
+        System.arraycopy(encrypted, 0, combined, GCM_IV_BYTES, encrypted.length);
+        return combined;
     }
 
     public synchronized void clear() {

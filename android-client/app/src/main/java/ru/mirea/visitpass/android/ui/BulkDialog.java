@@ -2,11 +2,9 @@ package ru.mirea.visitpass.android.ui;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -17,7 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.BulkRequest;
@@ -58,17 +55,8 @@ public class BulkDialog extends DialogFragment {
         Button run = view.findViewById(R.id.bulk_run);
         Button close = view.findViewById(R.id.bulk_close);
 
-        ArrayAdapter<String> opAdapter = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, OPS);
-        opAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        operation.setAdapter(opAdapter);
-
-        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, STATUS_VALUES);
-        statusAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        status.setAdapter(statusAdapter);
+        Forms.setup(getContext(), operation, OPS);
+        Forms.setup(getContext(), status, STATUS_VALUES);
 
         updateVisibility(operation.getSelectedItemPosition(), status, tag);
         operation.setOnItemSelectedListener(
@@ -84,24 +72,7 @@ public class BulkDialog extends DialogFragment {
                     }
                 });
 
-        run.setOnClickListener(v -> {
-                int pos = operation.getSelectedItemPosition();
-                String op = OPS[pos];
-                BulkRequest body = new BulkRequest();
-                Bundle args = getArguments();
-                body.ids = args != null
-                        ? args.getStringArrayList(ARG_IDS)
-                        : new ArrayList<String>();
-                body.operation = op;
-                if ("SET_STATUS".equals(op)) {
-                    body.status = STATUS_VALUES[status
-                            .getSelectedItemPosition()];
-                }
-                if ("ADD_TAG".equals(op) || "REMOVE_TAG".equals(op)) {
-                    body.tag = tag.getText().toString().trim();
-                }
-                execute(body, result);
-            });
+        run.setOnClickListener(v -> execute(collectRequest(operation, status, tag), result));
 
         close.setOnClickListener(v -> {
                 if (getActivity() instanceof Listener) {
@@ -118,6 +89,23 @@ public class BulkDialog extends DialogFragment {
         return dialog;
     }
 
+    private BulkRequest collectRequest(Spinner operation, Spinner status, EditText tag) {
+        String op = OPS[operation.getSelectedItemPosition()];
+        BulkRequest body = new BulkRequest();
+        Bundle args = getArguments();
+        body.ids = args != null
+                ? args.getStringArrayList(ARG_IDS)
+                : new ArrayList<String>();
+        body.operation = op;
+        if ("SET_STATUS".equals(op)) {
+            body.status = STATUS_VALUES[status.getSelectedItemPosition()];
+        }
+        if ("ADD_TAG".equals(op) || "REMOVE_TAG".equals(op)) {
+            body.tag = tag.getText().toString().trim();
+        }
+        return body;
+    }
+
     private static void updateVisibility(int pos, Spinner status,
             EditText tag) {
         String op = OPS[pos];
@@ -126,7 +114,6 @@ public class BulkDialog extends DialogFragment {
         tag.setVisibility("ADD_TAG".equals(op) || "REMOVE_TAG".equals(op)
                 ? View.VISIBLE : View.GONE);
     }
-
     private void execute(BulkRequest body, final TextView result) {
         ApiClient.init(requireContext()).get().bulk(body)
                 .enqueue(new UiCallback<BulkResponse>(getActivity()) {
@@ -156,10 +143,4 @@ public class BulkDialog extends DialogFragment {
                 });
     }
 
-    public static String formatSummary(int ok, int fail) {
-        List<String> parts = new ArrayList<>();
-        parts.add("ok=" + ok);
-        parts.add("fail=" + fail);
-        return TextUtils.join(" ", parts);
-    }
 }

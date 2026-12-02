@@ -1,15 +1,11 @@
 package ru.mirea.visitpass.android.ui;
 
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
-
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -74,9 +70,9 @@ public class RequestFormActivity extends SessionAwareActivity {
         escort = findViewById(R.id.form_escort);
         tags = findViewById(R.id.form_tags);
 
-        setupSpinner(docType, new String[]{"Паспорт", "Водительское",
+        Forms.setup(this, docType, new String[]{"Паспорт", "Водительское",
                 "Военный билет", "Другое"});
-        setupSpinner(status, new String[]{"Подана", "Выдана", "Завершена",
+        Forms.setup(this, status, new String[]{"Подана", "Выдана", "Завершена",
                 "Отменена"});
 
         editId = getIntent()
@@ -88,14 +84,6 @@ public class RequestFormActivity extends SessionAwareActivity {
             });
 
         loadEmployees();
-    }
-
-    private void setupSpinner(Spinner spinner, String[] items) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, items);
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
     }
 
     private void loadEmployees() {
@@ -129,11 +117,7 @@ public class RequestFormActivity extends SessionAwareActivity {
             String dept = e.department != null ? e.department : "-";
             labels.add(name + " (" + dept + ")");
         }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, labels);
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        host.setAdapter(adapter);
+        Forms.setup(this, host, labels.toArray(new String[0]));
     }
 
     private void loadForEdit() {
@@ -158,43 +142,20 @@ public class RequestFormActivity extends SessionAwareActivity {
         if (item.visitor != null) {
             fullName.setText(item.visitor.fullName);
             docNumber.setText(item.visitor.documentNumber);
-            docType.setSelection(indexOfDoc(item.visitor.documentType));
+            docType.setSelection(Forms.indexOfIgnoreCase(DOC_VALUES,
+                    item.visitor.documentType, 0));
         }
         selectHost(item.host != null ? item.host.id : null);
         purpose.setText(item.purpose);
         visitDate.setText(item.visitDate);
         timeFrom.setText(shortTime(item.timeFrom));
         timeTo.setText(shortTime(item.timeTo));
-        status.setSelection(indexOfStatus(item.status));
+        status.setSelection(Forms.indexOfIgnoreCase(STATUS_VALUES, item.status, 0));
         guestCount.setText(String.valueOf(item.guestCount));
         escort.setChecked(item.needsEscort);
         if (item.tags != null && !item.tags.isEmpty()) {
             tags.setText(TextUtils.join(", ", item.tags));
         }
-    }
-
-    private int indexOfDoc(String value) {
-        if (value == null) {
-            return 0;
-        }
-        for (int i = 0; i < DOC_VALUES.length; i++) {
-            if (DOC_VALUES[i].equalsIgnoreCase(value)) {
-                return i;
-            }
-        }
-        return 0;
-    }
-
-    private int indexOfStatus(String value) {
-        if (value == null) {
-            return 0;
-        }
-        for (int i = 0; i < STATUS_VALUES.length; i++) {
-            if (STATUS_VALUES[i].equalsIgnoreCase(value)) {
-                return i;
-            }
-        }
-        return 0;
     }
 
     private void selectHost(String id) {
@@ -217,66 +178,98 @@ public class RequestFormActivity extends SessionAwareActivity {
     }
 
     private void submit() {
-        String name = fullName.getText().toString().trim();
-        String doc = docNumber.getText().toString().trim();
-        String hostId = host.getSelectedItemPosition() >= 0
-                && host.getSelectedItemPosition() < employees.size()
-                ? employees.get(host.getSelectedItemPosition()).id : "";
-        String purp = purpose.getText().toString().trim();
-        String date = visitDate.getText().toString().trim();
-        String from = timeFrom.getText().toString().trim();
-        String to = timeTo.getText().toString().trim();
-        Integer guests = parseIntOrNull(guestCount.getText().toString());
-
-        Map<String, String> errors = RequestValidator.validate(name, doc,
-                hostId, purp, date, from, to, guests);
+        FormValues v = readForm();
+        Map<String, String> errors = RequestValidator.validate(v.name, v.doc,
+                v.hostId, v.purpose, v.date, v.from, v.to, v.guests);
         if (!errors.isEmpty()) {
-            StringBuilder msg = new StringBuilder();
-            for (Map.Entry<String, String> e : errors.entrySet()) {
-                msg.append(e.getKey()).append(": ").append(e.getValue())
-                        .append("\n");
-            }
-            Ui.toast(this, msg.toString().trim());
+            showValidationErrors(errors);
             return;
         }
-
-        Set<String> tagSet = parseTags(tags.getText().toString());
-        String docValue = DOC_VALUES[docType.getSelectedItemPosition()];
-        String statusValue = STATUS_VALUES[status.getSelectedItemPosition()];
         if (editId == null) {
-            CreateRequestDto dto = new CreateRequestDto();
-            dto.visitorFullName = name;
-            dto.visitorDocumentType = docValue;
-            dto.visitorDocumentNumber = doc;
-            dto.hostEmployeeId = hostId;
-            dto.purpose = purp;
-            dto.visitDate = date;
-            dto.timeFrom = from;
-            dto.timeTo = to;
-            dto.status = statusValue;
-            dto.guestCount = guests;
-            dto.needsEscort = escort.isChecked();
-            dto.tags = tagSet;
-            ApiClient.init(this).get().createRequest(dto)
-                    .enqueue(saveCallback());
+            submitCreate(v);
         } else {
-            UpdateRequestDto dto = new UpdateRequestDto();
-            dto.version = editVersion;
-            dto.visitorFullName = name;
-            dto.visitorDocumentType = docValue;
-            dto.visitorDocumentNumber = doc;
-            dto.hostEmployeeId = hostId;
-            dto.purpose = purp;
-            dto.visitDate = date;
-            dto.timeFrom = from;
-            dto.timeTo = to;
-            dto.status = statusValue;
-            dto.guestCount = guests;
-            dto.needsEscort = escort.isChecked();
-            dto.tags = tagSet;
-            ApiClient.init(this).get().updateRequest(editId, dto)
-                    .enqueue(saveCallback());
+            submitUpdate(v);
         }
+    }
+
+    private FormValues readForm() {
+        FormValues v = new FormValues();
+        v.name = fullName.getText().toString().trim();
+        v.doc = docNumber.getText().toString().trim();
+        v.hostId = host.getSelectedItemPosition() >= 0
+                && host.getSelectedItemPosition() < employees.size()
+                ? employees.get(host.getSelectedItemPosition()).id : "";
+        v.purpose = purpose.getText().toString().trim();
+        v.date = visitDate.getText().toString().trim();
+        v.from = timeFrom.getText().toString().trim();
+        v.to = timeTo.getText().toString().trim();
+        v.guests = Forms.parseIntOrNull(guestCount.getText().toString());
+        v.tagSet = parseTags(tags.getText().toString());
+        v.docValue = DOC_VALUES[docType.getSelectedItemPosition()];
+        v.statusValue = STATUS_VALUES[status.getSelectedItemPosition()];
+        v.escort = escort.isChecked();
+        return v;
+    }
+
+    private void showValidationErrors(Map<String, String> errors) {
+        StringBuilder msg = new StringBuilder();
+        for (Map.Entry<String, String> e : errors.entrySet()) {
+            msg.append(e.getKey()).append(": ").append(e.getValue())
+                    .append("\n");
+        }
+        Ui.toast(this, msg.toString().trim());
+    }
+
+    private static final class FormValues {
+        String name;
+        String doc;
+        String hostId;
+        String purpose;
+        String date;
+        String from;
+        String to;
+        Integer guests;
+        Set<String> tagSet;
+        String docValue;
+        String statusValue;
+        boolean escort;
+    }
+
+    private void submitCreate(FormValues v) {
+        CreateRequestDto dto = new CreateRequestDto();
+        dto.visitorFullName = v.name;
+        dto.visitorDocumentType = v.docValue;
+        dto.visitorDocumentNumber = v.doc;
+        dto.hostEmployeeId = v.hostId;
+        dto.purpose = v.purpose;
+        dto.visitDate = v.date;
+        dto.timeFrom = v.from;
+        dto.timeTo = v.to;
+        dto.status = v.statusValue;
+        dto.guestCount = v.guests;
+        dto.needsEscort = v.escort;
+        dto.tags = v.tagSet;
+        ApiClient.init(this).get().createRequest(dto)
+                .enqueue(saveCallback());
+    }
+
+    private void submitUpdate(FormValues v) {
+        UpdateRequestDto dto = new UpdateRequestDto();
+        dto.version = editVersion;
+        dto.visitorFullName = v.name;
+        dto.visitorDocumentType = v.docValue;
+        dto.visitorDocumentNumber = v.doc;
+        dto.hostEmployeeId = v.hostId;
+        dto.purpose = v.purpose;
+        dto.visitDate = v.date;
+        dto.timeFrom = v.from;
+        dto.timeTo = v.to;
+        dto.status = v.statusValue;
+        dto.guestCount = v.guests;
+        dto.needsEscort = v.escort;
+        dto.tags = v.tagSet;
+        ApiClient.init(this).get().updateRequest(editId, dto)
+                .enqueue(saveCallback());
     }
 
     private Callback<RequestResponse> saveCallback() {
@@ -311,14 +304,9 @@ public class RequestFormActivity extends SessionAwareActivity {
     }
 
     private void showConflictDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.form_conflict_title)
-                .setMessage(R.string.form_conflict_message)
-                .setPositiveButton(android.R.string.ok,
-                        (d, w) -> {
-                                finish();
-                            })
-                .show();
+        Dialogs.confirm(this, R.string.form_conflict_title,
+                R.string.form_conflict_message, android.R.string.ok,
+                () -> finish());
     }
 
     static Set<String> parseTags(String raw) {
@@ -333,13 +321,5 @@ public class RequestFormActivity extends SessionAwareActivity {
             }
         }
         return out;
-    }
-
-    private static Integer parseIntOrNull(String raw) {
-        try {
-            return Integer.valueOf(raw.trim());
-        } catch (Exception e) {
-            return null;
-        }
     }
 }

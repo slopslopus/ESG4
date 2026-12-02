@@ -1,12 +1,7 @@
 package ru.mirea.visitpass.android.ui;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -119,6 +114,10 @@ public class UserListActivity extends SessionAwareActivity
 
     @Override
     public void onTap(UserResponse user) {
+        startActivity(editIntent(user));
+    }
+
+    private Intent editIntent(UserResponse user) {
         Intent intent = new Intent(this, UserFormActivity.class);
         intent.putExtra(UserFormActivity.EXTRA_USER_ID, user.id);
         intent.putExtra(UserFormActivity.EXTRA_USER_EMAIL, user.email);
@@ -129,21 +128,16 @@ public class UserListActivity extends SessionAwareActivity
                     new java.util.ArrayList<String>(user.roles));
         }
         intent.putExtra(UserFormActivity.EXTRA_USER_ACTIVE, user.active);
-        startActivity(intent);
+        return intent;
     }
 
     @Override
     public void onLongPress(final UserResponse user) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.users_reset_title)
-                .setMessage(getString(R.string.users_reset_confirm,
-                        user.email == null ? "-" : user.email))
-                .setPositiveButton(R.string.users_reset_ok,
-                        (dialog, which) -> {
-                                resetPassword(user.id);
-                            })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        Dialogs.confirm(this, getString(R.string.users_reset_title),
+                getString(R.string.users_reset_confirm,
+                        user.email == null ? "-" : user.email),
+                R.string.users_reset_ok,
+                () -> resetPassword(user.id));
     }
 
     private void resetPassword(String id) {
@@ -184,28 +178,9 @@ public class UserListActivity extends SessionAwareActivity
     }
 
     private void showTemporaryPassword(final String password) {
-        runOnUiThread(() -> {
-                new AlertDialog.Builder(UserListActivity.this)
-                        .setTitle(R.string.users_temp_title)
-                        .setMessage(password)
-                        .setPositiveButton(R.string.users_copy,
-                                (dialog, which) -> {
-                                        ClipboardManager clipboard =
-                                                (ClipboardManager)
-                                                        getSystemService(
-                                                                Context
-                                                                .CLIPBOARD_SERVICE);
-                                        clipboard.setPrimaryClip(
-                                                ClipData.newPlainText(
-                                                        "password",
-                                                        password));
-                                        Ui.toast(UserListActivity.this,
-                                                getString(
-                                                        R.string.users_copied));
-                                    })
-                        .setNegativeButton(android.R.string.cancel,
-                                null)
-                        .show();
-            });
+        Dialogs.showTemporaryPassword(this, password,
+                () -> Ui.toast(UserListActivity.this,
+                        getString(R.string.users_copied)),
+                null);
     }
 }

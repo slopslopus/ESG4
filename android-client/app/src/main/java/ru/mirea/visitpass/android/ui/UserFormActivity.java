@@ -1,9 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -11,7 +8,6 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
-
 
 import java.util.HashSet;
 import java.util.Set;
@@ -67,19 +63,7 @@ public class UserFormActivity extends SessionAwareActivity {
         userId = getIntent().getStringExtra(EXTRA_USER_ID);
         boolean editing = userId != null && !userId.isEmpty();
         if (editing) {
-            String email = getIntent().getStringExtra(EXTRA_USER_EMAIL);
-            String name = getIntent().getStringExtra(EXTRA_USER_NAME);
-            emailInput.setText(email == null ? "" : email);
-            nameInput.setText(name == null ? "" : name);
-            java.util.ArrayList<String> roles = getIntent()
-                    .getStringArrayListExtra(EXTRA_USER_ROLES);
-            if (roles != null) {
-                viewerBox.setChecked(roles.contains("VIEWER"));
-                operatorBox.setChecked(roles.contains("OPERATOR"));
-                adminBox.setChecked(roles.contains("ADMIN"));
-            }
-            activeBox.setChecked(getIntent().getBooleanExtra(
-                    EXTRA_USER_ACTIVE, true));
+            fillFromIntent(getIntent());
         }
         activeBox.setVisibility(editing ? View.VISIBLE : View.GONE);
         activeLabel.setVisibility(editing ? View.VISIBLE : View.GONE);
@@ -90,6 +74,22 @@ public class UserFormActivity extends SessionAwareActivity {
         saveButton.setOnClickListener(v -> {
                 save();
             });
+    }
+
+    private void fillFromIntent(Intent intent) {
+        String email = intent.getStringExtra(EXTRA_USER_EMAIL);
+        String name = intent.getStringExtra(EXTRA_USER_NAME);
+        emailInput.setText(email == null ? "" : email);
+        nameInput.setText(name == null ? "" : name);
+        java.util.ArrayList<String> roles = intent
+                .getStringArrayListExtra(EXTRA_USER_ROLES);
+        if (roles != null) {
+            viewerBox.setChecked(roles.contains("VIEWER"));
+            operatorBox.setChecked(roles.contains("OPERATOR"));
+            adminBox.setChecked(roles.contains("ADMIN"));
+        }
+        activeBox.setChecked(intent.getBooleanExtra(
+                EXTRA_USER_ACTIVE, true));
     }
 
     private void save() {
@@ -103,50 +103,58 @@ public class UserFormActivity extends SessionAwareActivity {
         }
         errorText.setText("");
         if (userId == null || userId.isEmpty()) {
-            CreateUserDto dto = new CreateUserDto();
-            dto.email = email;
-            dto.name = name;
-            dto.roles = roles;
-            api.createUser(dto).enqueue(
-                    new UiCallback<CreateUserResponse>(
-                            UserFormActivity.this) {
-                        @Override
-                        protected void onOk(CreateUserResponse body) {
-                            showTemporaryPassword(
-                                    body.temporaryPassword);
-                        }
-
-                        @Override
-                        protected void onNetworkError(Throwable t) {
-                            Ui.toast(UserFormActivity.this, getString(
-                                    R.string.csv_network_error));
-                        }
-                    });
+            createUser(email, name, roles);
         } else {
-            UpdateUserDto dto = new UpdateUserDto();
-            dto.email = email;
-            dto.name = name;
-            dto.roles = roles;
-            dto.active = activeBox.isChecked();
-            api.updateUser(userId, dto).enqueue(
-                    new UiCallback<ru.mirea.visitpass.android.model
-                            .UserResponse>(UserFormActivity.this) {
-                        @Override
-                        protected void onOk(
-                                ru.mirea.visitpass.android.model
-                                        .UserResponse body) {
-                            Ui.toast(UserFormActivity.this, getString(
-                                    R.string.user_form_saved));
-                            finish();
-                        }
-
-                        @Override
-                        protected void onNetworkError(Throwable t) {
-                            Ui.toast(UserFormActivity.this, getString(
-                                    R.string.csv_network_error));
-                        }
-                    });
+            updateUser(email, name, roles);
         }
+    }
+
+    private void createUser(String email, String name, Set<String> roles) {
+        CreateUserDto dto = new CreateUserDto();
+        dto.email = email;
+        dto.name = name;
+        dto.roles = roles;
+        api.createUser(dto).enqueue(
+                new UiCallback<CreateUserResponse>(
+                        UserFormActivity.this) {
+                    @Override
+                    protected void onOk(CreateUserResponse body) {
+                        showTemporaryPassword(
+                                body.temporaryPassword);
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
+                        Ui.toast(UserFormActivity.this, getString(
+                                R.string.csv_network_error));
+                    }
+                });
+    }
+
+    private void updateUser(String email, String name, Set<String> roles) {
+        UpdateUserDto dto = new UpdateUserDto();
+        dto.email = email;
+        dto.name = name;
+        dto.roles = roles;
+        dto.active = activeBox.isChecked();
+        api.updateUser(userId, dto).enqueue(
+                new UiCallback<ru.mirea.visitpass.android.model
+                        .UserResponse>(UserFormActivity.this) {
+                    @Override
+                    protected void onOk(
+                            ru.mirea.visitpass.android.model
+                                    .UserResponse body) {
+                        Ui.toast(UserFormActivity.this, getString(
+                                R.string.user_form_saved));
+                        finish();
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
+                        Ui.toast(UserFormActivity.this, getString(
+                                R.string.csv_network_error));
+                    }
+                });
     }
 
     private Set<String> checkedRoles() {
@@ -164,29 +172,7 @@ public class UserFormActivity extends SessionAwareActivity {
     }
 
     private void showTemporaryPassword(final String password) {
-        runOnUiThread(() -> {
-                new AlertDialog.Builder(UserFormActivity.this)
-                        .setTitle(R.string.users_temp_title)
-                        .setMessage(password == null ? "-"
-                                : password)
-                        .setPositiveButton(R.string.users_copy,
-                                (dialog, which) -> {
-                                        ClipboardManager clipboard =
-                                                (ClipboardManager)
-                                                        getSystemService(
-                                                                Context
-                                                                .CLIPBOARD_SERVICE);
-                                        clipboard.setPrimaryClip(
-                                                ClipData.newPlainText(
-                                                        "password",
-                                                        password));
-                                        finish();
-                                    })
-                        .setNegativeButton(android.R.string.cancel,
-                                (dialog, which) -> {
-                                        finish();
-                                    })
-                        .show();
-            });
+        Dialogs.showTemporaryPassword(this, password,
+                () -> finish(), () -> finish());
     }
 }

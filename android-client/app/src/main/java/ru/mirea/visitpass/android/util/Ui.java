@@ -1,6 +1,7 @@
 package ru.mirea.visitpass.android.util;
 
 import android.app.Activity;
+import android.widget.Toast;
 
 import ru.mirea.visitpass.android.net.ApiError;
 
@@ -11,15 +12,13 @@ public final class Ui {
 
     public static void toast(final Activity activity, final String text) {
         activity.runOnUiThread(() -> {
-            android.widget.Toast.makeText(activity, text,
-                    android.widget.Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, text, Toast.LENGTH_SHORT).show();
         });
     }
 
     public static void showError(final Activity activity, final ApiError error) {
-        final String text = error != null && error.message != null
-                ? error.message : "HTTP error";
-        toast(activity, text);
+        toast(activity, error != null && error.message != null
+                ? error.message : "HTTP error");
     }
 
     public static boolean dead(final Activity activity) {

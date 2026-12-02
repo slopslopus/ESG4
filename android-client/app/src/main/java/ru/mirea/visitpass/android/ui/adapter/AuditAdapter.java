@@ -8,24 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.AuditEventDto;
 
-public class AuditAdapter extends RecyclerView.Adapter<AuditAdapter.Holder> {
-
-    private final List<AuditEventDto> items =
-            new ArrayList<AuditEventDto>();
-
-    public void setItems(List<AuditEventDto> events) {
-        items.clear();
-        if (events != null) {
-            items.addAll(events);
-        }
-        notifyDataSetChanged();
-    }
+public class AuditAdapter extends ItemListAdapter<AuditEventDto, AuditAdapter.Holder> {
 
     @NonNull
     @Override
@@ -45,11 +31,6 @@ public class AuditAdapter extends RecyclerView.Adapter<AuditAdapter.Holder> {
         holder.descText.setText(orDash(event.description));
         holder.corrText.setText(orDash(event.correlationId));
         holder.userText.setText(orDash(event.username));
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
     }
 
     private static String orDash(String value) {

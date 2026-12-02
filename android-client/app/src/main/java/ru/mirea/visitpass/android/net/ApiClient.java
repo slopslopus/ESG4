@@ -33,23 +33,21 @@ public final class ApiClient {
                 .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .addInterceptor(new CorrelationIdInterceptor())
-                .addInterceptor(new RequestLogInterceptor())
+                .addInterceptor(new CorrelationAndLogInterceptor())
                 .build();
-        VisitPassApi plainApi = new Retrofit.Builder()
-                .baseUrl(BuildConfig.API_BASE_URL)
-                .client(plainHttp)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-                .create(VisitPassApi.class);
+        VisitPassApi plainApi = create(plainHttp);
 
         OkHttpClient authedHttp = plainHttp.newBuilder()
                 .addInterceptor(new AuthInterceptor(sessions))
                 .authenticator(new RefreshAuthenticator(sessions, storage, plainApi))
                 .build();
-        api = new Retrofit.Builder()
+        api = create(authedHttp);
+    }
+
+    private static VisitPassApi create(OkHttpClient client) {
+        return new Retrofit.Builder()
                 .baseUrl(BuildConfig.API_BASE_URL)
-                .client(authedHttp)
+                .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
                 .create(VisitPassApi.class);
@@ -70,20 +68,12 @@ public final class ApiClient {
         return api;
     }
 
-    static final class CorrelationIdInterceptor implements Interceptor {
+    static final class CorrelationAndLogInterceptor implements Interceptor {
         @Override
         public Response intercept(Chain chain) throws IOException {
             okhttp3.Request request = chain.request().newBuilder()
                     .header("X-Correlation-ID", UUID.randomUUID().toString())
                     .build();
-            return chain.proceed(request);
-        }
-    }
-
-    private static final class RequestLogInterceptor implements Interceptor {
-        @Override
-        public Response intercept(Chain chain) throws IOException {
-            okhttp3.Request request = chain.request();
             Response response = chain.proceed(request);
             Log.d(TAG, request.method() + " " + request.url().encodedPath()
                     + " -> " + response.code());

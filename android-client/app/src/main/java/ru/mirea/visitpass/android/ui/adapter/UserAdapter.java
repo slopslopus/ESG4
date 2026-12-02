@@ -8,13 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.UserResponse;
 
-public class UserAdapter extends RecyclerView.Adapter<UserAdapter.Holder> {
+public class UserAdapter extends ItemListAdapter<UserResponse, UserAdapter.Holder> {
 
     public interface Listener {
         void onTap(UserResponse user);
@@ -22,19 +19,10 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.Holder> {
         void onLongPress(UserResponse user);
     }
 
-    private final List<UserResponse> items = new ArrayList<UserResponse>();
     private final Listener listener;
 
     public UserAdapter(Listener listener) {
         this.listener = listener;
-    }
-
-    public void setItems(List<UserResponse> users) {
-        items.clear();
-        if (users != null) {
-            items.addAll(users);
-        }
-        notifyDataSetChanged();
     }
 
     @NonNull
@@ -61,11 +49,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.Holder> {
                         listener.onLongPress(user);
                         return true;
                     });
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
     }
 
     static class Holder extends RecyclerView.ViewHolder {

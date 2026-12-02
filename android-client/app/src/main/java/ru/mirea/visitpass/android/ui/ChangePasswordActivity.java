@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-
 import java.util.List;
 
 import retrofit2.Call;
@@ -65,18 +64,11 @@ public class ChangePasswordActivity extends SessionAwareActivity {
     }
 
     private void setLoading(final boolean loading) {
-        runOnUiThread(() -> {
-            progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-            formView.setVisibility(loading ? View.GONE : View.VISIBLE);
-        });
+        Forms.setLoading(this, progress, formView, loading);
     }
 
     private void setError(final String text) {
-        runOnUiThread(() -> {
-            errorText.setText(text == null ? "" : text);
-            errorText.setVisibility(
-                    text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
-        });
+        Forms.setError(this, errorText, text);
     }
 
     private void doChange() {

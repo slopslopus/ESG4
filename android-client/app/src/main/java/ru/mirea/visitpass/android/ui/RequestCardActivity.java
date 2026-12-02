@@ -10,9 +10,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 
-
-import java.util.Locale;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -20,18 +17,16 @@ import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.NoteDto;
 import ru.mirea.visitpass.android.model.NoteResponse;
 import ru.mirea.visitpass.android.model.RequestResponse;
-import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.UiCallback;
-import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.NoteAdapter;
 import ru.mirea.visitpass.android.util.Ui;
+import ru.mirea.visitpass.android.util.UiFormat;
 
 public class RequestCardActivity extends SessionAwareActivity
         implements NoteAdapter.Listener {
-
     private String requestId;
     private RequestResponse current;
     private TextView body;
@@ -43,27 +38,20 @@ public class RequestCardActivity extends SessionAwareActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_request_card);
-
         requestId = getIntent()
                 .getStringExtra(RequestListActivity.EXTRA_REQUEST_ID);
+        bindViews();
+        load();
+    }
+
+    private void bindViews() {
         body = findViewById(R.id.card_body);
         editButton = findViewById(R.id.card_edit);
         archiveButton = findViewById(R.id.card_archive);
-
-        editButton.setOnClickListener(v -> {
-                Intent intent = new Intent(RequestCardActivity.this,
-                        RequestFormActivity.class);
-                intent.putExtra(RequestListActivity.EXTRA_REQUEST_ID,
-                        requestId);
-                startActivity(intent);
-            });
-        archiveButton.setOnClickListener(v -> {
-                toggleArchive();
-            });
         permanentButton = findViewById(R.id.card_permanent);
-        permanentButton.setOnClickListener(v -> {
-                confirmPermanent();
-            });
+        editButton.setOnClickListener(v -> openEdit());
+        archiveButton.setOnClickListener(v -> toggleArchive());
+        permanentButton.setOnClickListener(v -> confirmPermanent());
         androidx.recyclerview.widget.RecyclerView notesList =
                 findViewById(R.id.card_notes);
         notesList.setLayoutManager(
@@ -71,10 +59,15 @@ public class RequestCardActivity extends SessionAwareActivity
         notes = new NoteAdapter(this);
         notesList.setAdapter(notes);
         findViewById(R.id.card_note_add).setOnClickListener(
-                v -> {
-                        showNoteDialog(null);
-                    });
-        load();
+                v -> showNoteDialog(null));
+    }
+
+    private void openEdit() {
+        Intent intent = new Intent(RequestCardActivity.this,
+                RequestFormActivity.class);
+        intent.putExtra(RequestListActivity.EXTRA_REQUEST_ID,
+                requestId);
+        startActivity(intent);
     }
 
     @Override
@@ -143,39 +136,31 @@ public class RequestCardActivity extends SessionAwareActivity
         if (!canWrite()) {
             return;
         }
-        new AlertDialog.Builder(this)
-                .setMessage(R.string.notes_delete_confirm)
-                .setPositiveButton(android.R.string.ok,
-                        (d, w) -> {
-                                ApiClient.init(RequestCardActivity.this)
-                                        .get().deleteNote(item.id).enqueue(
-                                        new retrofit2.Callback<Void>() {
-                                            @Override
-                                            public void onResponse(
-                                                    retrofit2.Call<Void> c,
-                                                    Response<Void> r) {
-                                                if (Ui.dead(
-                                                        RequestCardActivity
-                                                                .this)) {
-                                                    return;
-                                                }
-                                                loadNotes();
-                                            }
+        Dialogs.confirm(this, R.string.notes_delete_confirm, () -> deleteNote(item));
+    }
 
-                                            @Override
-                                            public void onFailure(
-                                                    retrofit2.Call<Void> c,
-                                                    Throwable t) {
-                                            }
-                                        });
-                            })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+    private void deleteNote(NoteResponse item) {
+        ApiClient.init(RequestCardActivity.this).get().deleteNote(item.id).enqueue(
+                new retrofit2.Callback<Void>() {
+                    @Override
+                    public void onResponse(
+                            retrofit2.Call<Void> c,
+                            Response<Void> r) {
+                        if (Ui.dead(RequestCardActivity.this)) {
+                            return;
+                        }
+                        loadNotes();
+                    }
+
+                    @Override
+                    public void onFailure(
+                            retrofit2.Call<Void> c,
+                            Throwable t) {
+                    }
+                });
     }
 
     private void showNoteDialog(final NoteResponse existing) {
-        View view = getLayoutInflater().inflate(
-                android.R.layout.simple_list_item_1, null);
         final EditText text = new EditText(this);
         final CheckBox pin = new CheckBox(this);
         pin.setText(R.string.notes_pinned);
@@ -192,114 +177,91 @@ public class RequestCardActivity extends SessionAwareActivity
                 .setTitle(R.string.notes_edit_title)
                 .setView(box)
                 .setPositiveButton(android.R.string.ok,
-                        (d, w) -> {
-                                String value = text.getText().toString()
-                                        .trim();
-                                if (value.isEmpty()) {
-                                    Ui.toast(RequestCardActivity.this,
-                                            getString(
-                                                    R.string.notes_error_empty));
-                                    return;
-                                }
-                                NoteDto body = new NoteDto();
-                                body.text = value;
-                                body.pinned = pin.isChecked();
-                                retrofit2.Call<NoteResponse> call =
-                                        existing == null
-                                        ? ApiClient.init(
-                                                RequestCardActivity.this)
-                                                .get().createNote(requestId,
-                                                        body)
-                                        : ApiClient.init(
-                                                RequestCardActivity.this)
-                                                .get().updateNote(
-                                                        existing.id, body);
-                                call.enqueue(new UiCallback<NoteResponse>(
-                                        RequestCardActivity.this) {
-                                    @Override
-                                    protected void onOk(NoteResponse data) {
-                                        loadNotes();
-                                    }
-
-                                    @Override
-                                    protected void onNetworkError(
-                                            Throwable t) {
-                                        Ui.toast(RequestCardActivity.this,
-                                                getString(R.string
-                                                        .notes_error_network));
-                                    }
-                                });
-                            })
+                        (d, w) -> saveNote(existing, text, pin))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void saveNote(final NoteResponse existing, EditText text, CheckBox pin) {
+        String value = text.getText().toString().trim();
+        if (value.isEmpty()) {
+            Ui.toast(RequestCardActivity.this,
+                    getString(R.string.notes_error_empty));
+            return;
+        }
+        NoteDto body = new NoteDto();
+        body.text = value;
+        body.pinned = pin.isChecked();
+        retrofit2.Call<NoteResponse> call = existing == null
+                ? ApiClient.init(RequestCardActivity.this)
+                        .get().createNote(requestId, body)
+                : ApiClient.init(RequestCardActivity.this)
+                        .get().updateNote(existing.id, body);
+        call.enqueue(new UiCallback<NoteResponse>(
+                RequestCardActivity.this) {
+            @Override
+            protected void onOk(NoteResponse data) {
+                loadNotes();
+            }
+
+            @Override
+            protected void onNetworkError(Throwable t) {
+                Ui.toast(RequestCardActivity.this,
+                        getString(R.string.notes_error_network));
+            }
+        });
     }
 
     private void confirmPermanent() {
-        new AlertDialog.Builder(this)
-                .setMessage(R.string.card_permanent_confirm)
-                .setPositiveButton(android.R.string.ok,
-                        (d, w) -> {
-                                ApiClient.init(RequestCardActivity.this)
-                                        .get()
-                                        .deleteRequestPermanent(requestId)
-                                        .enqueue(new UiCallback<
-                                                java.util.Map<String,
-                                                        String>>(
-                                                RequestCardActivity.this) {
-                                            @Override
-                                            protected void onOk(
-                                                    java.util.Map<String,
-                                                            String> data) {
-                                                finish();
-                                            }
-
-                                            @Override
-                                            protected void onNetworkError(
-                                                    Throwable t) {
-                                                Ui.toast(
-                                                        RequestCardActivity
-                                                                .this,
-                                                        getString(R.string
-                                                                .card_error_network));
-                                            }
-                                        });
-                            })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        Dialogs.confirm(this, R.string.card_permanent_confirm,
+                () -> deletePermanent());
     }
+
+    private void deletePermanent() {
+        ApiClient.init(RequestCardActivity.this).get()
+                .deleteRequestPermanent(requestId)
+                .enqueue(new UiCallback<java.util.Map<String, String>>(
+                        RequestCardActivity.this) {
+                    @Override
+                    protected void onOk(
+                            java.util.Map<String, String> data) {
+                        finish();
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
+                        Ui.toast(RequestCardActivity.this,
+                                getString(R.string.card_error_network));
+                    }
+                });
+    }
+
     private void render() {
         final RequestResponse item = current;
         if (Ui.dead(this) || current == null) {
             return;
         }
-        runOnUiThread(() -> {
-                body.setText(format(item));
-                boolean canWrite = canWrite();
-                editButton.setVisibility(canWrite ? View.VISIBLE : View.GONE);
-                archiveButton.setVisibility(
-                        canWrite ? View.VISIBLE : View.GONE);
-                archiveButton.setText(item.archived
-                        ? R.string.card_restore : R.string.card_archive);
-                permanentButton.setVisibility(
-                        isAdmin() && item.archived ? View.VISIBLE : View.GONE);
-                findViewById(R.id.card_note_add).setVisibility(
-                        canWrite ? View.VISIBLE : View.GONE);
-            });
+        runOnUiThread(() -> applyVisibility(item));
+    }
+
+    private void applyVisibility(RequestResponse item) {
+        body.setText(format(item));
+        boolean canWrite = canWrite();
+        editButton.setVisibility(canWrite ? View.VISIBLE : View.GONE);
+        archiveButton.setVisibility(
+                canWrite ? View.VISIBLE : View.GONE);
+        archiveButton.setText(item.archived
+                ? R.string.card_restore : R.string.card_archive);
+        permanentButton.setVisibility(
+                isAdmin() && item.archived ? View.VISIBLE : View.GONE);
+        findViewById(R.id.card_note_add).setVisibility(
+                canWrite ? View.VISIBLE : View.GONE);
     }
 
     private static boolean isAdmin() {
-        UserDto user = SessionManager.get().getUser();
-        if (user == null || user.roles == null) {
-            return false;
-        }
-        for (String role : user.roles) {
-            if ("ADMIN".equalsIgnoreCase(role)) {
-                return true;
-            }
-        }
-        return false;
+        return Roles.isAdmin(
+                ru.mirea.visitpass.android.security.SessionManager.get().getUser());
     }
-
 
     private void toggleArchive() {
         if (current == null) {
@@ -340,28 +302,14 @@ public class RequestCardActivity extends SessionAwareActivity
     }
 
     private void showStaleDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.card_stale_title)
-                .setMessage(R.string.card_stale_message)
-                .setPositiveButton(R.string.card_stale_refresh,
-                        (d, w) -> {
-                                load();
-                            })
-                .show();
+        Dialogs.confirm(this, R.string.card_stale_title,
+                R.string.card_stale_message, R.string.card_stale_refresh,
+                () -> load());
     }
 
     private boolean canWrite() {
-        UserDto user = SessionManager.get().getUser();
-        if (user == null || user.roles == null) {
-            return false;
-        }
-        for (String role : user.roles) {
-            if ("OPERATOR".equalsIgnoreCase(role)
-                    || "ADMIN".equalsIgnoreCase(role)) {
-                return true;
-            }
-        }
-        return false;
+        return Roles.canWrite(
+                ru.mirea.visitpass.android.security.SessionManager.get().getUser());
     }
 
     private static String format(RequestResponse item) {
@@ -377,7 +325,7 @@ public class RequestCardActivity extends SessionAwareActivity
         line(out, "Цель", item.purpose);
         line(out, "Дата", item.visitDate);
         line(out, "Время", item.timeFrom + "–" + item.timeTo);
-        line(out, "Статус", statusRu(item.status));
+        line(out, "Статус", UiFormat.statusRu(item.status));
         line(out, "Пропуск", item.passNumber);
         line(out, "Прибыл", item.arrivedAt);
         line(out, "Ушёл", item.leftAt);
@@ -385,7 +333,7 @@ public class RequestCardActivity extends SessionAwareActivity
         line(out, "Сопровождение", item.needsEscort ? "Да" : "Нет");
         line(out, "Теги", item.tags == null || item.tags.isEmpty() ? null
                 : TextUtils.join(", ", item.tags));
-        line(out, "Риск", riskRu(item.risk));
+        line(out, "Риск", UiFormat.riskRu(item.risk));
         line(out, "Архив", item.archived ? "Да" : "Нет");
         line(out, "Создана", item.createdAt);
         line(out, "Обновлена", item.updatedAt);
@@ -397,37 +345,4 @@ public class RequestCardActivity extends SessionAwareActivity
                 .append(value == null ? "-" : value).append("\n");
     }
 
-    private static String statusRu(String status) {
-        if (status == null) {
-            return "-";
-        }
-        switch (status.toUpperCase(Locale.US)) {
-            case "SUBMITTED":
-                return "Подана";
-            case "ISSUED":
-                return "Выдана";
-            case "COMPLETED":
-                return "Завершена";
-            case "CANCELLED":
-                return "Отменена";
-            default:
-                return status;
-        }
-    }
-
-    private static String riskRu(String risk) {
-        if (risk == null) {
-            return "-";
-        }
-        switch (risk.toUpperCase(Locale.US)) {
-            case "LOW":
-                return "Низкий";
-            case "MEDIUM":
-                return "Средний";
-            case "HIGH":
-                return "Высокий";
-            default:
-                return risk;
-        }
-    }
 }

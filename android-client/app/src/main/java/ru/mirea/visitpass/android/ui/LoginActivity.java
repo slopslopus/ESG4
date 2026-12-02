@@ -57,18 +57,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setLoading(final boolean loading) {
-        runOnUiThread(() -> {
-            progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-            formView.setVisibility(loading ? View.GONE : View.VISIBLE);
-        });
+        Forms.setLoading(this, progress, formView, loading);
     }
 
     private void setError(final String text) {
-        runOnUiThread(() -> {
-            errorText.setText(text == null ? "" : text);
-            errorText.setVisibility(
-                    text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
-        });
+        Forms.setError(this, errorText, text);
     }
 
     private void trySilentLogin() {
@@ -157,47 +150,13 @@ public class LoginActivity extends AppCompatActivity {
                 .enqueue(new UiCallback<LoginResponse>(LoginActivity.this) {
                     @Override
                     protected void onOk(LoginResponse body) {
-                        SessionManager.get().setAccess(body.accessToken);
-                        SessionManager.get().setUser(body.user);
-                        try {
-                            storage.save(body.refreshToken);
-                        } catch (Exception e) {
-                            setLoading(false);
-                            setError(getString(R.string.login_error_generic));
-                            return;
-                        }
-                        setLoading(false);
-                        if (body.mustChangePassword
-                                || (body.user != null && body.user.mustChangePassword)) {
-                            openForcedChangePassword();
-                        } else {
-                            MainMenuActivity.start(LoginActivity.this, body.user);
-                            finish();
-                        }
+                        handleLoginOk(body);
                     }
 
                     @Override
                     protected void onApiError(ApiError error) {
                         setLoading(false);
-                        int code = error != null ? error.status : 0;
-                        if (code == 0 && error != null && error.message != null
-                                && error.message.startsWith("HTTP ")) {
-                            try {
-                                code = Integer.parseInt(error.message.substring(5).trim());
-                            } catch (NumberFormatException e) {
-                            }
-                        }
-                        if (code == 401) {
-                            setError(getString(R.string.login_error_bad_credentials));
-                            return;
-                        }
-                        if (code == 423) {
-                            setError(error.message != null
-                                    ? error.message : getString(R.string.login_error_locked));
-                            return;
-                        }
-                        setError(error != null && error.message != null
-                                ? error.message : getString(R.string.login_error_generic));
+                        handleLoginError(error);
                     }
 
                     @Override
@@ -206,6 +165,48 @@ public class LoginActivity extends AppCompatActivity {
                         setError(getString(R.string.login_error_network));
                     }
                 });
+    }
+
+    private void handleLoginOk(LoginResponse body) {
+        SessionManager.get().setAccess(body.accessToken);
+        SessionManager.get().setUser(body.user);
+        try {
+            storage.save(body.refreshToken);
+        } catch (Exception e) {
+            setLoading(false);
+            setError(getString(R.string.login_error_generic));
+            return;
+        }
+        setLoading(false);
+        if (body.mustChangePassword
+                || (body.user != null && body.user.mustChangePassword)) {
+            openForcedChangePassword();
+        } else {
+            MainMenuActivity.start(LoginActivity.this, body.user);
+            finish();
+        }
+    }
+
+    private void handleLoginError(ApiError error) {
+        int code = error != null ? error.status : 0;
+        if (code == 0 && error != null && error.message != null
+                && error.message.startsWith("HTTP ")) {
+            try {
+                code = Integer.parseInt(error.message.substring(5).trim());
+            } catch (NumberFormatException e) {
+            }
+        }
+        if (code == 401) {
+            setError(getString(R.string.login_error_bad_credentials));
+            return;
+        }
+        if (code == 423) {
+            setError(error.message != null
+                    ? error.message : getString(R.string.login_error_locked));
+            return;
+        }
+        setError(error != null && error.message != null
+                ? error.message : getString(R.string.login_error_generic));
     }
 
     private void openForcedChangePassword() {

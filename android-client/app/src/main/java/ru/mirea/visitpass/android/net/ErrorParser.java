@@ -15,24 +15,30 @@ public final class ErrorParser {
     }
 
     public static ApiError parse(Response<?> response) {
-        ApiError fallback = new ApiError();
-        fallback.message = "HTTP " + response.code();
-        ResponseBody body = response.errorBody();
-        if (body == null) {
+        ApiError fallback = fallback(response.code());
+        String text = errorText(response);
+        if (text == null || text.isEmpty()) {
             return fallback;
         }
         try {
-            String text = body.string();
-            if (text == null || text.isEmpty()) {
-                return fallback;
-            }
             ApiError parsed = GSON.fromJson(text, ApiError.class);
-            if (parsed == null || parsed.message == null) {
-                return fallback;
-            }
-            return parsed;
-        } catch (IOException | RuntimeException e) {
+            return parsed != null && parsed.message != null ? parsed : fallback;
+        } catch (RuntimeException e) {
             return fallback;
         }
+    }
+
+    private static String errorText(Response<?> response) {
+        try {
+            return response.errorBody() == null ? null : response.errorBody().string();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static ApiError fallback(int code) {
+        ApiError error = new ApiError();
+        error.message = "HTTP " + code;
+        return error;
     }
 }

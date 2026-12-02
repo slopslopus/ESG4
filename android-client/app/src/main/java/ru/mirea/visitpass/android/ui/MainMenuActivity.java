@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,43 +54,41 @@ public class MainMenuActivity extends SessionAwareActivity {
         TextView userCard = findViewById(R.id.menu_user_card);
         userCard.setText(buildUserCard(getIntent()));
 
-        final boolean isAdmin = hasAdminRole(getIntent()
-                .getStringArrayListExtra(EXTRA_USER_ROLES));
-
-        findViewById(R.id.menu_analytics).setOnClickListener(
-                v -> startActivity(new Intent(MainMenuActivity.this,
-                        AnalyticsActivity.class)));
-        findViewById(R.id.menu_requests).setOnClickListener(
-                v -> startActivity(new Intent(MainMenuActivity.this,
-                        RequestListActivity.class)));
-        findViewById(R.id.menu_employees).setOnClickListener(
-                v -> startActivity(new Intent(MainMenuActivity.this,
-                        EmployeeListActivity.class)));
-        findViewById(R.id.menu_csv).setOnClickListener(
-                v -> startActivity(new Intent(MainMenuActivity.this,
-                        CsvActivity.class)));
-
-        Button usersButton = findViewById(R.id.menu_users);
-        Button auditButton = findViewById(R.id.menu_audit);
-        if (isAdmin) {
-            usersButton.setVisibility(View.VISIBLE);
-            auditButton.setVisibility(View.VISIBLE);
-            usersButton.setOnClickListener(
-                    v -> startActivity(new Intent(MainMenuActivity.this,
-                            UserListActivity.class)));
-            auditButton.setOnClickListener(
-                    v -> startActivity(new Intent(MainMenuActivity.this,
-                            AuditActivity.class)));
-        } else {
-            usersButton.setVisibility(View.GONE);
-            auditButton.setVisibility(View.GONE);
-        }
+        bindPrimaryButtons();
+        bindAdminButtons(Roles.isAdmin(getIntent()
+                .getStringArrayListExtra(EXTRA_USER_ROLES)));
 
         findViewById(R.id.menu_change_password).setOnClickListener(
                 v -> startActivity(new Intent(MainMenuActivity.this,
                         ChangePasswordActivity.class)));
         findViewById(R.id.menu_logout).setOnClickListener(
                 v -> doLogout());
+    }
+
+    private void bindPrimaryButtons() {
+        openOnClick(R.id.menu_analytics, AnalyticsActivity.class);
+        openOnClick(R.id.menu_requests, RequestListActivity.class);
+        openOnClick(R.id.menu_employees, EmployeeListActivity.class);
+        openOnClick(R.id.menu_csv, CsvActivity.class);
+    }
+
+    private void openOnClick(int viewId, final Class<?> target) {
+        findViewById(viewId).setOnClickListener(
+                v -> startActivity(new Intent(MainMenuActivity.this, target)));
+    }
+
+    private void bindAdminButtons(boolean isAdmin) {
+        Button usersButton = findViewById(R.id.menu_users);
+        Button auditButton = findViewById(R.id.menu_audit);
+        if (!isAdmin) {
+            usersButton.setVisibility(View.GONE);
+            auditButton.setVisibility(View.GONE);
+            return;
+        }
+        usersButton.setVisibility(View.VISIBLE);
+        auditButton.setVisibility(View.VISIBLE);
+        openOnClick(R.id.menu_users, UserListActivity.class);
+        openOnClick(R.id.menu_audit, AuditActivity.class);
     }
 
     private static String buildUserCard(Intent intent) {
@@ -104,18 +101,6 @@ public class MainMenuActivity extends SessionAwareActivity {
                 + (email == null ? "-" : email) + "\n" + roleText;
     }
 
-    private static boolean hasAdminRole(List<String> roles) {
-        if (roles == null) {
-            return false;
-        }
-        for (String role : roles) {
-            if ("ADMIN".equalsIgnoreCase(role)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void doLogout() {
         try {
             String refresh = storage.load();
@@ -125,24 +110,25 @@ public class MainMenuActivity extends SessionAwareActivity {
                             @Override
                             public void onResponse(Call<Void> call,
                                     Response<Void> r) {
-                                if (Ui.dead(MainMenuActivity.this)) {
-                                    return;
-                                }
-                                finishLogout();
+                                finishLogoutIfAlive();
                             }
 
                             @Override
                             public void onFailure(Call<Void> call,
                                     Throwable t) {
-                                if (Ui.dead(MainMenuActivity.this)) {
-                                    return;
-                                }
-                                finishLogout();
+                                finishLogoutIfAlive();
                             }
                         });
                 return;
             }
         } catch (Exception e) {
+        }
+        finishLogout();
+    }
+
+    private void finishLogoutIfAlive() {
+        if (Ui.dead(MainMenuActivity.this)) {
+            return;
         }
         finishLogout();
     }

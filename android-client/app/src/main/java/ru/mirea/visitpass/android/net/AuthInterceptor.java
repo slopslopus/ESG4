@@ -18,11 +18,8 @@ public class AuthInterceptor implements Interceptor {
     @Override
     public Response intercept(Chain chain) throws IOException {
         Request original = chain.request();
-        if (isAuthPath(original.url().encodedPath())) {
-            return chain.proceed(original);
-        }
         String access = sessions.getAccess();
-        if (access == null) {
+        if (access == null || isAuthPath(original.url().encodedPath())) {
             return chain.proceed(original);
         }
         return chain.proceed(original.newBuilder()

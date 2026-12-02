@@ -19,13 +19,11 @@ public final class PasswordPolicy {
         }
         boolean hasLetter = false;
         boolean hasDigit = false;
-        for (int i = 0; i < password.length(); i++) {
-            char c = password.charAt(i);
-            if (Character.isLetter(c)) {
-                hasLetter = true;
-            }
-            if (Character.isDigit(c)) {
-                hasDigit = true;
+        for (char c : password.toCharArray()) {
+            hasLetter |= Character.isLetter(c);
+            hasDigit |= Character.isDigit(c);
+            if (hasLetter && hasDigit) {
+                break;
             }
         }
         if (!hasLetter) {

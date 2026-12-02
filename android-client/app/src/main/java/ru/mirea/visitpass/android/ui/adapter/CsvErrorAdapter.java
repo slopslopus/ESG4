@@ -8,24 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.CsvRowError;
 
-public class CsvErrorAdapter
-        extends RecyclerView.Adapter<CsvErrorAdapter.Holder> {
-
-    private final List<CsvRowError> items = new ArrayList<CsvRowError>();
-
-    public void setItems(List<CsvRowError> errors) {
-        items.clear();
-        if (errors != null) {
-            items.addAll(errors);
-        }
-        notifyDataSetChanged();
-    }
+public class CsvErrorAdapter extends ItemListAdapter<CsvRowError, CsvErrorAdapter.Holder> {
 
     @NonNull
     @Override
@@ -42,11 +28,6 @@ public class CsvErrorAdapter
         holder.fieldText.setText(error.field == null ? "-" : error.field);
         holder.messageText.setText(
                 error.message == null ? "-" : error.message);
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
     }
 
     static class Holder extends RecyclerView.ViewHolder {

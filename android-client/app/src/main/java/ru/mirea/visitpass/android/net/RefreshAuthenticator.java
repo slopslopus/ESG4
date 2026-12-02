@@ -35,55 +35,91 @@ public class RefreshAuthenticator implements Authenticator {
         if (responseCount(response) >= 2) {
             return null;
         }
+        Request retry = retryWithCurrentToken(response);
+        if (retry != null || staleTokenRetried(response)) {
+            return retry;
+        }
+        TokenResponse tokens = refreshTokens();
+        if (tokens == null) {
+            return null;
+        }
+        return withBearer(response, tokens.accessToken);
+    }
+
+    private boolean staleTokenRetried(Response response) {
+        return bearerOf(response.request()) != null;
+    }
+
+    private Request retryWithCurrentToken(Response response) {
         String requestToken = bearerOf(response.request());
-        if (requestToken != null && !requestToken.equals(sessions.getAccess())) {
-            String current = sessions.getAccess();
-            if (current == null) {
-                return null;
-            }
-            return response.request().newBuilder()
-                    .header("Authorization", "Bearer " + current)
-                    .build();
-        }
-        String refresh;
-        try {
-            refresh = storage.load();
-        } catch (TokenStorage.KeyLostException e) {
-            wipe();
-            return null;
-        } catch (Exception e) {
-            wipe();
+        if (requestToken == null || requestToken.equals(sessions.getAccess())) {
             return null;
         }
+        String current = sessions.getAccess();
+        return current == null ? null : withBearer(response, current);
+    }
+
+    private TokenResponse refreshTokens() {
+        String refresh = loadRefresh();
         if (refresh == null) {
-            wipe();
             return null;
         }
-        TokenResponse tokens;
-        try {
-            Call<TokenResponse> call = plainApi.refresh(new RefreshRequest(refresh));
-            retrofit2.Response<TokenResponse> result = call.execute();
-            if (!result.isSuccessful() || result.body() == null
-                    || result.body().accessToken == null) {
-                wipe();
-                return null;
-            }
-            tokens = result.body();
-        } catch (IOException e) {
+        TokenResponse tokens = executeRefresh(refresh);
+        if (tokens == null || tokens.accessToken == null) {
             wipe();
             return null;
         }
         sessions.setAccess(tokens.accessToken);
+        if (!persistRefresh(tokens.refreshToken)) {
+            return null;
+        }
+        return tokens;
+    }
+
+    private String loadRefresh() {
         try {
-            if (tokens.refreshToken != null) {
-                storage.save(tokens.refreshToken);
+            String refresh = storage.load();
+            if (refresh == null) {
+                wipe();
             }
+            return refresh;
         } catch (Exception e) {
             wipe();
             return null;
         }
+    }
+
+    private TokenResponse executeRefresh(String refresh) {
+        try {
+            Call<TokenResponse> call = plainApi.refresh(new RefreshRequest(refresh));
+            retrofit2.Response<TokenResponse> result = call.execute();
+            if (!result.isSuccessful()) {
+                wipe();
+                return null;
+            }
+            return result.body();
+        } catch (IOException e) {
+            wipe();
+            return null;
+        }
+    }
+
+    private boolean persistRefresh(String refreshToken) {
+        if (refreshToken == null) {
+            return true;
+        }
+        try {
+            storage.save(refreshToken);
+            return true;
+        } catch (Exception e) {
+            wipe();
+            return false;
+        }
+    }
+
+    private static Request withBearer(Response response, String token) {
         return response.request().newBuilder()
-                .header("Authorization", "Bearer " + tokens.accessToken)
+                .header("Authorization", "Bearer " + token)
                 .build();
     }
 
