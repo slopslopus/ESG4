@@ -55,23 +55,17 @@ public class EmployeeAdapter
                 ? R.string.employees_state_active
                 : R.string.employees_state_disabled);
         holder.meta.setText(dept + " · " + item.role + " · " + state);
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        holder.itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onOpen(item);
                 }
-            }
-        });
-        holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
+            });
+        holder.itemView.setOnLongClickListener(v -> {
                 if (listener != null) {
                     listener.onToggleActive(item);
                 }
                 return true;
-            }
-        });
+            });
     }
 
     @Override

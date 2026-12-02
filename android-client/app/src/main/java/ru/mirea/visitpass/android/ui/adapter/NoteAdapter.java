@@ -53,23 +53,17 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.Holder> {
         String author = item.authorName != null ? item.authorName : "-";
         String time = item.createdAt != null ? item.createdAt : "-";
         holder.meta.setText(author + " · " + time);
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        holder.itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onEdit(item);
                 }
-            }
-        });
-        holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
+            });
+        holder.itemView.setOnLongClickListener(v -> {
                 if (listener != null) {
                     listener.onDelete(item);
                 }
                 return true;
-            }
-        });
+            });
     }
 
     @Override

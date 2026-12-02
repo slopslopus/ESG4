@@ -53,20 +53,14 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.Holder> {
         holder.stateText.setText(holder.itemView.getContext().getString(
                 user.active ? R.string.users_state_active
                         : R.string.users_state_disabled));
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        holder.itemView.setOnClickListener(v -> {
                 listener.onTap(user);
-            }
-        });
+            });
         holder.itemView.setOnLongClickListener(
-                new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View v) {
+                v -> {
                         listener.onLongPress(user);
                         return true;
-                    }
-                });
+                    });
     }
 
     @Override

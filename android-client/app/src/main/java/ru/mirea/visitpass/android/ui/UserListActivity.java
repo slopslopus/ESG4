@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -26,6 +25,7 @@ import ru.mirea.visitpass.android.model.UserResponse;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.ui.adapter.UserAdapter;
 import ru.mirea.visitpass.android.util.Ui;
@@ -57,33 +57,24 @@ public class UserListActivity extends SessionAwareActivity
         pageText = findViewById(R.id.users_page);
 
         findViewById(R.id.users_prev).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                v -> {
                         if (page > 0) {
                             page--;
                             load();
                         }
-                    }
-                });
+                    });
         findViewById(R.id.users_next).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                v -> {
                         if (page + 1 < totalPages) {
                             page++;
                             load();
                         }
-                    }
-                });
+                    });
         Button createButton = findViewById(R.id.users_create);
-        createButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        createButton.setOnClickListener(v -> {
                 startActivity(new Intent(UserListActivity.this,
                         UserFormActivity.class));
-            }
-        });
+            });
     }
 
     @Override
@@ -97,29 +88,14 @@ public class UserListActivity extends SessionAwareActivity
             return;
         }
         api.listUsers(page, PAGE_SIZE, "email").enqueue(
-                new Callback<Page<UserResponse>>() {
+                new UiCallback<Page<UserResponse>>(UserListActivity.this) {
                     @Override
-                    public void onResponse(
-                            Call<Page<UserResponse>> call,
-                            Response<Page<UserResponse>> response) {
-                        if (Ui.dead(UserListActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(UserListActivity.this, error);
-                            return;
-                        }
-                        render(response.body());
+                    protected void onOk(Page<UserResponse> body) {
+                        render(body);
                     }
 
                     @Override
-                    public void onFailure(
-                            Call<Page<UserResponse>> call, Throwable t) {
-                        if (Ui.dead(UserListActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(UserListActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -127,9 +103,7 @@ public class UserListActivity extends SessionAwareActivity
     }
 
     private void render(final Page<UserResponse> data) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        runOnUiThread(() -> {
                 List<UserResponse> content = data.content;
                 adapter.setItems(content);
                 int shown = content == null ? 0 : content.size();
@@ -140,8 +114,7 @@ public class UserListActivity extends SessionAwareActivity
                     Ui.toast(UserListActivity.this,
                             getString(R.string.users_empty));
                 }
-            }
-        });
+            });
     }
 
     @Override
@@ -166,13 +139,9 @@ public class UserListActivity extends SessionAwareActivity
                 .setMessage(getString(R.string.users_reset_confirm,
                         user.email == null ? "-" : user.email))
                 .setPositiveButton(R.string.users_reset_ok,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog,
-                                    int which) {
+                        (dialog, which) -> {
                                 resetPassword(user.id);
-                            }
-                        })
+                            })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -215,18 +184,12 @@ public class UserListActivity extends SessionAwareActivity
     }
 
     private void showTemporaryPassword(final String password) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        runOnUiThread(() -> {
                 new AlertDialog.Builder(UserListActivity.this)
                         .setTitle(R.string.users_temp_title)
                         .setMessage(password)
                         .setPositiveButton(R.string.users_copy,
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(
-                                            DialogInterface dialog,
-                                            int which) {
+                                (dialog, which) -> {
                                         ClipboardManager clipboard =
                                                 (ClipboardManager)
                                                         getSystemService(
@@ -239,12 +202,10 @@ public class UserListActivity extends SessionAwareActivity
                                         Ui.toast(UserListActivity.this,
                                                 getString(
                                                         R.string.users_copied));
-                                    }
-                                })
+                                    })
                         .setNegativeButton(android.R.string.cancel,
                                 null)
                         .show();
-            }
-        });
+            });
     }
 }

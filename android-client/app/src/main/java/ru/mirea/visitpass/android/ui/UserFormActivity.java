@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -17,16 +16,12 @@ import android.widget.TextView;
 import java.util.HashSet;
 import java.util.Set;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.CreateUserDto;
 import ru.mirea.visitpass.android.model.CreateUserResponse;
 import ru.mirea.visitpass.android.model.UpdateUserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
-import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.util.Ui;
 
@@ -92,12 +87,9 @@ public class UserFormActivity extends SessionAwareActivity {
         Button saveButton = findViewById(R.id.user_form_save);
         saveButton.setText(editing ? R.string.user_form_save_edit
                 : R.string.user_form_save_create);
-        saveButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        saveButton.setOnClickListener(v -> {
                 save();
-            }
-        });
+            });
     }
 
     private void save() {
@@ -116,33 +108,16 @@ public class UserFormActivity extends SessionAwareActivity {
             dto.name = name;
             dto.roles = roles;
             api.createUser(dto).enqueue(
-                    new Callback<CreateUserResponse>() {
+                    new UiCallback<CreateUserResponse>(
+                            UserFormActivity.this) {
                         @Override
-                        public void onResponse(
-                                Call<CreateUserResponse> call,
-                                Response<CreateUserResponse> response) {
-                            if (Ui.dead(UserFormActivity.this)) {
-                                return;
-                            }
-                            if (!response.isSuccessful()
-                                    || response.body() == null) {
-                                ApiError error =
-                                        ErrorParser.parse(response);
-                                Ui.showError(UserFormActivity.this,
-                                        error);
-                                return;
-                            }
+                        protected void onOk(CreateUserResponse body) {
                             showTemporaryPassword(
-                                    response.body().temporaryPassword);
+                                    body.temporaryPassword);
                         }
 
                         @Override
-                        public void onFailure(
-                                Call<CreateUserResponse> call,
-                                Throwable t) {
-                            if (Ui.dead(UserFormActivity.this)) {
-                                return;
-                            }
+                        protected void onNetworkError(Throwable t) {
                             Ui.toast(UserFormActivity.this, getString(
                                     R.string.csv_network_error));
                         }
@@ -154,37 +129,19 @@ public class UserFormActivity extends SessionAwareActivity {
             dto.roles = roles;
             dto.active = activeBox.isChecked();
             api.updateUser(userId, dto).enqueue(
-                    new Callback<ru.mirea.visitpass.android.model
-                            .UserResponse>() {
+                    new UiCallback<ru.mirea.visitpass.android.model
+                            .UserResponse>(UserFormActivity.this) {
                         @Override
-                        public void onResponse(
-                                Call<ru.mirea.visitpass.android.model
-                                        .UserResponse> call,
-                                Response<ru.mirea.visitpass.android.model
-                                        .UserResponse> response) {
-                            if (Ui.dead(UserFormActivity.this)) {
-                                return;
-                            }
-                            if (!response.isSuccessful()) {
-                                ApiError error =
-                                        ErrorParser.parse(response);
-                                Ui.showError(UserFormActivity.this,
-                                        error);
-                                return;
-                            }
+                        protected void onOk(
+                                ru.mirea.visitpass.android.model
+                                        .UserResponse body) {
                             Ui.toast(UserFormActivity.this, getString(
                                     R.string.user_form_saved));
                             finish();
                         }
 
                         @Override
-                        public void onFailure(
-                                Call<ru.mirea.visitpass.android.model
-                                        .UserResponse> call,
-                                Throwable t) {
-                            if (Ui.dead(UserFormActivity.this)) {
-                                return;
-                            }
+                        protected void onNetworkError(Throwable t) {
                             Ui.toast(UserFormActivity.this, getString(
                                     R.string.csv_network_error));
                         }
@@ -207,19 +164,13 @@ public class UserFormActivity extends SessionAwareActivity {
     }
 
     private void showTemporaryPassword(final String password) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        runOnUiThread(() -> {
                 new AlertDialog.Builder(UserFormActivity.this)
                         .setTitle(R.string.users_temp_title)
                         .setMessage(password == null ? "-"
                                 : password)
                         .setPositiveButton(R.string.users_copy,
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(
-                                            DialogInterface dialog,
-                                            int which) {
+                                (dialog, which) -> {
                                         ClipboardManager clipboard =
                                                 (ClipboardManager)
                                                         getSystemService(
@@ -230,19 +181,12 @@ public class UserFormActivity extends SessionAwareActivity {
                                                         "password",
                                                         password));
                                         finish();
-                                    }
-                                })
+                                    })
                         .setNegativeButton(android.R.string.cancel,
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(
-                                            DialogInterface dialog,
-                                            int which) {
+                                (dialog, which) -> {
                                         finish();
-                                    }
-                                })
+                                    })
                         .show();
-            }
-        });
+            });
     }
 }

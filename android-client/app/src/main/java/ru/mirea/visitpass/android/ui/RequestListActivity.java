@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -21,16 +20,14 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import java.util.List;
 import java.util.Locale;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.Page;
 import ru.mirea.visitpass.android.model.RequestResponse;
 import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.RequestAdapter;
 import ru.mirea.visitpass.android.util.Ui;
@@ -92,60 +89,42 @@ public class RequestListActivity extends SessionAwareActivity
         list.setAdapter(adapter);
 
         swipe = findViewById(R.id.request_swipe);
-        swipe.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-            @Override
-            public void onRefresh() {
+        swipe.setOnRefreshListener(() -> {
                 load();
-            }
-        });
+            });
 
         pageText = findViewById(R.id.request_page_text);
         Button prev = findViewById(R.id.request_prev);
         Button next = findViewById(R.id.request_next);
-        prev.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        prev.setOnClickListener(v -> {
                 if (page > 0) {
                     page--;
                     load();
                 }
-            }
-        });
-        next.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            });
+        next.setOnClickListener(v -> {
                 if (page + 1 < totalPages) {
                     page++;
                     load();
                 }
-            }
-        });
+            });
 
         findViewById(R.id.request_filter).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                v -> {
                         showFilterDialog();
-                    }
-                });
+                    });
 
         Button csv = findViewById(R.id.request_csv);
-        csv.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        csv.setOnClickListener(v -> {
                 openCsv();
-            }
-        });
+            });
 
         Button fab = findViewById(R.id.request_fab);
         if (canWrite()) {
             fab.setVisibility(View.VISIBLE);
-            fab.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            fab.setOnClickListener(v -> {
                     openCreate();
-                }
-            });
+                });
         } else {
             fab.setVisibility(View.GONE);
         }
@@ -267,25 +246,19 @@ public class RequestListActivity extends SessionAwareActivity
             selectionBar.addView(selectionText, textParams);
             Button bulk = new Button(this);
             bulk.setText(R.string.bulk_title);
-            bulk.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            bulk.setOnClickListener(v -> {
                     java.util.ArrayList<String> ids =
                             new java.util.ArrayList<>(
                                     adapter.getSelectedIds());
                     BulkDialog dialog = BulkDialog.newInstance(ids);
                     dialog.show(getSupportFragmentManager(), "bulk");
-                }
-            });
+                });
             Button cancel = new Button(this);
             cancel.setText(android.R.string.cancel);
-            cancel.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            cancel.setOnClickListener(v -> {
                     adapter.setSelectionMode(false);
                     renderSelectionBar();
-                }
-            });
+                });
             selectionBar.addView(bulk);
             selectionBar.addView(cancel);
             root.addView(selectionBar);
@@ -322,20 +295,11 @@ public class RequestListActivity extends SessionAwareActivity
         String tag = fTag.isEmpty() ? null : fTag;
         ApiClient.init(this).get().listRequests(q, null, status, fEscort,
                 risk, tag, fArchived, fMinGuests, fMaxGuests, page, PAGE_SIZE,
-                fSort, fDir).enqueue(new Callback<Page<RequestResponse>>() {
+                fSort, fDir).enqueue(new UiCallback<Page<RequestResponse>>(
+                RequestListActivity.this) {
             @Override
-            public void onResponse(Call<Page<RequestResponse>> call,
-                    Response<Page<RequestResponse>> response) {
-                if (Ui.dead(RequestListActivity.this)) {
-                    return;
-                }
+            protected void onOk(Page<RequestResponse> data) {
                 swipe.setRefreshing(false);
-                if (!response.isSuccessful() || response.body() == null) {
-                    ApiError error = ErrorParser.parse(response);
-                    Ui.showError(RequestListActivity.this, error);
-                    return;
-                }
-                Page<RequestResponse> data = response.body();
                 totalPages = Math.max(1, data.totalPages);
                 totalElements = data.totalElements;
                 adapter.setItems(data.content);
@@ -350,10 +314,13 @@ public class RequestListActivity extends SessionAwareActivity
             }
 
             @Override
-            public void onFailure(Call<Page<RequestResponse>> call, Throwable t) {
-                if (Ui.dead(RequestListActivity.this)) {
-                    return;
-                }
+            protected void onApiError(ApiError error) {
+                swipe.setRefreshing(false);
+                super.onApiError(error);
+            }
+
+            @Override
+            protected void onNetworkError(Throwable t) {
                 swipe.setRefreshing(false);
                 Ui.toast(RequestListActivity.this,
                         getString(R.string.requests_error_network));
@@ -409,9 +376,7 @@ public class RequestListActivity extends SessionAwareActivity
                 .setTitle(R.string.requests_filter_title)
                 .setView(view)
                 .setPositiveButton(R.string.requests_filter_apply,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
+                        (d, w) -> {
                                 fQ = q.getText().toString().trim();
                                 fStatus = STATUS_VALUES[status
                                         .getSelectedItemPosition()];
@@ -429,12 +394,9 @@ public class RequestListActivity extends SessionAwareActivity
                                 fDir = DIR_VALUES[dir.getSelectedItemPosition()];
                                 page = 0;
                                 load();
-                            }
-                        })
+                            })
                 .setNeutralButton(R.string.requests_filter_reset,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
+                        (d, w) -> {
                                 fQ = "";
                                 fStatus = "";
                                 fEscort = null;
@@ -447,8 +409,7 @@ public class RequestListActivity extends SessionAwareActivity
                                 fDir = "asc";
                                 page = 0;
                                 load();
-                            }
-                        })
+                            })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }

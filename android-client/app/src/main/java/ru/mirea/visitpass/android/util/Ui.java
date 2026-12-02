@@ -10,12 +10,9 @@ public final class Ui {
     }
 
     public static void toast(final Activity activity, final String text) {
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                android.widget.Toast.makeText(activity, text,
-                        android.widget.Toast.LENGTH_SHORT).show();
-            }
+        activity.runOnUiThread(() -> {
+            android.widget.Toast.makeText(activity, text,
+                    android.widget.Toast.LENGTH_SHORT).show();
         });
     }
 

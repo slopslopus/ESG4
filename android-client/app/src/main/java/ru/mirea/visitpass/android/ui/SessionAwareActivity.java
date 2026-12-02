@@ -29,20 +29,17 @@ public abstract class SessionAwareActivity extends AppCompatActivity
 
     @Override
     public void onLoggedOut() {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                SessionAwareActivity activity = SessionAwareActivity.this;
-                if (Ui.dead(activity)) {
-                    return;
-                }
-                Intent intent = new Intent(activity, LoginActivity.class);
-                intent.putExtra(LoginActivity.EXTRA_RELOGIN, true);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                        | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                activity.startActivity(intent);
-                activity.finish();
+        runOnUiThread(() -> {
+            SessionAwareActivity activity = SessionAwareActivity.this;
+            if (Ui.dead(activity)) {
+                return;
             }
+            Intent intent = new Intent(activity, LoginActivity.class);
+            intent.putExtra(LoginActivity.EXTRA_RELOGIN, true);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            activity.startActivity(intent);
+            activity.finish();
         });
     }
 }

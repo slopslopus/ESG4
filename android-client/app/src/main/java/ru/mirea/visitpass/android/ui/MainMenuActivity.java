@@ -59,37 +59,17 @@ public class MainMenuActivity extends SessionAwareActivity {
                 .getStringArrayListExtra(EXTRA_USER_ROLES));
 
         findViewById(R.id.menu_analytics).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                AnalyticsActivity.class));
-                    }
-                });
+                v -> startActivity(new Intent(MainMenuActivity.this,
+                        AnalyticsActivity.class)));
         findViewById(R.id.menu_requests).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                RequestListActivity.class));
-                    }
-                });
+                v -> startActivity(new Intent(MainMenuActivity.this,
+                        RequestListActivity.class)));
         findViewById(R.id.menu_employees).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                EmployeeListActivity.class));
-                    }
-                });
+                v -> startActivity(new Intent(MainMenuActivity.this,
+                        EmployeeListActivity.class)));
         findViewById(R.id.menu_csv).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                CsvActivity.class));
-                    }
-                });
+                v -> startActivity(new Intent(MainMenuActivity.this,
+                        CsvActivity.class)));
 
         Button usersButton = findViewById(R.id.menu_users);
         Button auditButton = findViewById(R.id.menu_audit);
@@ -97,41 +77,21 @@ public class MainMenuActivity extends SessionAwareActivity {
             usersButton.setVisibility(View.VISIBLE);
             auditButton.setVisibility(View.VISIBLE);
             usersButton.setOnClickListener(
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            startActivity(new Intent(MainMenuActivity.this,
-                                    UserListActivity.class));
-                        }
-                    });
+                    v -> startActivity(new Intent(MainMenuActivity.this,
+                            UserListActivity.class)));
             auditButton.setOnClickListener(
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            startActivity(new Intent(MainMenuActivity.this,
-                                    AuditActivity.class));
-                        }
-                    });
+                    v -> startActivity(new Intent(MainMenuActivity.this,
+                            AuditActivity.class)));
         } else {
             usersButton.setVisibility(View.GONE);
             auditButton.setVisibility(View.GONE);
         }
 
         findViewById(R.id.menu_change_password).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(MainMenuActivity.this,
-                                ChangePasswordActivity.class));
-                    }
-                });
+                v -> startActivity(new Intent(MainMenuActivity.this,
+                        ChangePasswordActivity.class)));
         findViewById(R.id.menu_logout).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        doLogout();
-                    }
-                });
+                v -> doLogout());
     }
 
     private static String buildUserCard(Intent intent) {

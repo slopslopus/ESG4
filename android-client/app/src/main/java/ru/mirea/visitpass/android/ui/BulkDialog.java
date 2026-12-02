@@ -19,14 +19,11 @@ import androidx.fragment.app.DialogFragment;
 import java.util.ArrayList;
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.BulkRequest;
 import ru.mirea.visitpass.android.model.BulkResponse;
 import ru.mirea.visitpass.android.net.ApiClient;
-import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.util.Ui;
 
 public class BulkDialog extends DialogFragment {
@@ -87,9 +84,7 @@ public class BulkDialog extends DialogFragment {
                     }
                 });
 
-        run.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        run.setOnClickListener(v -> {
                 int pos = operation.getSelectedItemPosition();
                 String op = OPS[pos];
                 BulkRequest body = new BulkRequest();
@@ -106,18 +101,14 @@ public class BulkDialog extends DialogFragment {
                     body.tag = tag.getText().toString().trim();
                 }
                 execute(body, result);
-            }
-        });
+            });
 
-        close.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        close.setOnClickListener(v -> {
                 if (getActivity() instanceof Listener) {
                     ((Listener) getActivity()).onBulkDone();
                 }
                 dismiss();
-            }
-        });
+            });
 
         android.app.AlertDialog dialog =
                 new android.app.AlertDialog.Builder(getContext())
@@ -138,21 +129,9 @@ public class BulkDialog extends DialogFragment {
 
     private void execute(BulkRequest body, final TextView result) {
         ApiClient.init(requireContext()).get().bulk(body)
-                .enqueue(new Callback<BulkResponse>() {
+                .enqueue(new UiCallback<BulkResponse>(getActivity()) {
                     @Override
-                    public void onResponse(Call<BulkResponse> call,
-                            Response<BulkResponse> response) {
-                        if (getActivity() == null
-                                || Ui.dead(getActivity())) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            Ui.showError(getActivity(),
-                                    ErrorParser.parse(response));
-                            return;
-                        }
-                        BulkResponse data = response.body();
+                    protected void onOk(BulkResponse data) {
                         int ok = data.succeeded != null
                                 ? data.succeeded.size() : 0;
                         int fail = data.failed != null
@@ -170,13 +149,9 @@ public class BulkDialog extends DialogFragment {
                     }
 
                     @Override
-                    public void onFailure(Call<BulkResponse> call,
-                            Throwable t) {
-                        if (getActivity() == null
-                                || Ui.dead(getActivity())) {
-                            return;
-                        }
-                        result.setText(getString(R.string.bulk_error_network));
+                    protected void onNetworkError(Throwable t) {
+                        result.setText(getString(
+                                R.string.bulk_error_network));
                     }
                 });
     }

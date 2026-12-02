@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -19,15 +18,12 @@ import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.ImportApply;
 import ru.mirea.visitpass.android.model.ImportPreview;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.ui.adapter.CsvErrorAdapter;
 import ru.mirea.visitpass.android.util.CsvFiles;
@@ -71,40 +67,24 @@ public class CsvActivity extends SessionAwareActivity {
         setApplyEnabled(false);
 
         findViewById(R.id.csv_import_button).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Intent intent = new Intent(
-                                Intent.ACTION_OPEN_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("*/*");
-                        startActivityForResult(intent, PICK_IMPORT);
-                    }
+                v -> {
+                    Intent intent = new Intent(
+                            Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    startActivityForResult(intent, PICK_IMPORT);
                 });
-        applyCreateButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                applyImport("CREATE_ONLY");
-            }
-        });
-        applyUpsertButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                applyImport("UPSERT");
-            }
-        });
+        applyCreateButton.setOnClickListener(v -> applyImport("CREATE_ONLY"));
+        applyUpsertButton.setOnClickListener(v -> applyImport("UPSERT"));
         findViewById(R.id.csv_export_button).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Intent intent = new Intent(
-                                Intent.ACTION_CREATE_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("text/csv");
-                        intent.putExtra(Intent.EXTRA_TITLE,
-                                "requests.csv");
-                        startActivityForResult(intent, CREATE_EXPORT);
-                    }
+                v -> {
+                    Intent intent = new Intent(
+                            Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("text/csv");
+                    intent.putExtra(Intent.EXTRA_TITLE,
+                            "requests.csv");
+                    startActivityForResult(intent, CREATE_EXPORT);
                 });
     }
 
@@ -141,29 +121,20 @@ public class CsvActivity extends SessionAwareActivity {
         pendingName = CsvFiles.displayName(getContentResolver(), uri);
         setStatus(getString(R.string.csv_preview_loading));
         api.importPreview(part(pendingBytes, pendingName)).enqueue(
-                new Callback<ImportPreview>() {
+                new UiCallback<ImportPreview>(CsvActivity.this) {
                     @Override
-                    public void onResponse(Call<ImportPreview> call,
-                            Response<ImportPreview> response) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(CsvActivity.this, error);
-                            setApplyEnabled(false);
-                            return;
-                        }
-                        renderPreview(response.body());
+                    protected void onOk(ImportPreview preview) {
+                        renderPreview(preview);
                     }
 
                     @Override
-                    public void onFailure(Call<ImportPreview> call,
-                            Throwable t) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
+                    protected void onApiError(ApiError error) {
+                        super.onApiError(error);
+                        setApplyEnabled(false);
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                         setApplyEnabled(false);
@@ -172,24 +143,21 @@ public class CsvActivity extends SessionAwareActivity {
     }
 
     private void renderPreview(final ImportPreview preview) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                previewText.setText(getString(
-                        R.string.csv_valid_count, preview.validCount));
-                resultText.setText("");
-                if (preview.errors != null) {
-                    errorsAdapter.setItems(preview.errors);
-                }
-                if (preview.errors == null
-                        || preview.errors.isEmpty()) {
-                    setStatus(getString(R.string.csv_preview_ok));
-                    setApplyEnabled(true);
-                } else {
-                    setStatus(getString(R.string.csv_preview_errors,
-                            preview.errors.size()));
-                    setApplyEnabled(false);
-                }
+        runOnUiThread(() -> {
+            previewText.setText(getString(
+                    R.string.csv_valid_count, preview.validCount));
+            resultText.setText("");
+            if (preview.errors != null) {
+                errorsAdapter.setItems(preview.errors);
+            }
+            if (preview.errors == null
+                    || preview.errors.isEmpty()) {
+                setStatus(getString(R.string.csv_preview_ok));
+                setApplyEnabled(true);
+            } else {
+                setStatus(getString(R.string.csv_preview_errors,
+                        preview.errors.size()));
+                setApplyEnabled(false);
             }
         });
     }
@@ -201,28 +169,14 @@ public class CsvActivity extends SessionAwareActivity {
         setApplyEnabled(false);
         setStatus(getString(R.string.csv_apply_loading));
         api.importApply(part(pendingBytes, pendingName), mode).enqueue(
-                new Callback<ImportApply>() {
+                new UiCallback<ImportApply>(CsvActivity.this) {
                     @Override
-                    public void onResponse(Call<ImportApply> call,
-                            Response<ImportApply> response) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(CsvActivity.this, error);
-                            return;
-                        }
-                        renderApply(response.body());
+                    protected void onOk(ImportApply result) {
+                        renderApply(result);
                     }
 
                     @Override
-                    public void onFailure(Call<ImportApply> call,
-                            Throwable t) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -230,18 +184,15 @@ public class CsvActivity extends SessionAwareActivity {
     }
 
     private void renderApply(final ImportApply result) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                resultText.setText(getString(R.string.csv_apply_result,
-                        result.created, result.updated,
-                        result.errors == null
-                                ? 0 : result.errors.size()));
-                if (result.errors != null) {
-                    errorsAdapter.setItems(result.errors);
-                }
-                setStatus(getString(R.string.csv_apply_done));
+        runOnUiThread(() -> {
+            resultText.setText(getString(R.string.csv_apply_result,
+                    result.created, result.updated,
+                    result.errors == null
+                            ? 0 : result.errors.size()));
+            if (result.errors != null) {
+                errorsAdapter.setItems(result.errors);
             }
+            setStatus(getString(R.string.csv_apply_done));
         });
     }
 
@@ -270,48 +221,29 @@ public class CsvActivity extends SessionAwareActivity {
         Integer max = intOrNull(src,
                 RequestListActivity.EXTRA_FILTER_MAX);
         api.exportRequests(q, null, status, escort, risk, tag, archived,
-                min, max).enqueue(new Callback<ResponseBody>() {
+                min, max).enqueue(new UiCallback<ResponseBody>(CsvActivity.this) {
                     @Override
-                    public void onResponse(Call<ResponseBody> call,
-                            Response<ResponseBody> response) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(CsvActivity.this, error);
-                            return;
-                        }
-                        final InputStream in =
-                                response.body().byteStream();
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    CsvFiles.writeBytes(
-                                            getContentResolver(), uri, in);
-                                } catch (IOException e) {
-                                    if (!Ui.dead(CsvActivity.this)) {
-                                        setStatus(getString(R.string
-                                                .csv_write_error));
-                                    }
-                                    return;
-                                }
+                    protected void onOk(ResponseBody body) {
+                        final InputStream in = body.byteStream();
+                        new Thread(() -> {
+                            try {
+                                CsvFiles.writeBytes(
+                                        getContentResolver(), uri, in);
+                            } catch (IOException e) {
                                 if (!Ui.dead(CsvActivity.this)) {
                                     setStatus(getString(R.string
-                                            .csv_export_done));
+                                            .csv_write_error));
                                 }
+                                return;
+                            }
+                            if (!Ui.dead(CsvActivity.this)) {
+                                setStatus(getString(R.string
+                                        .csv_export_done));
                             }
                         }).start();
                     }
-
                     @Override
-                    public void onFailure(Call<ResponseBody> call,
-                            Throwable t) {
-                        if (Ui.dead(CsvActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(CsvActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -334,21 +266,15 @@ public class CsvActivity extends SessionAwareActivity {
     }
 
     private void setApplyEnabled(final boolean enabled) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                applyCreateButton.setEnabled(enabled);
-                applyUpsertButton.setEnabled(enabled);
-            }
+        runOnUiThread(() -> {
+            applyCreateButton.setEnabled(enabled);
+            applyUpsertButton.setEnabled(enabled);
         });
     }
 
     private void setStatus(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                statusText.setText(text);
-            }
+        runOnUiThread(() -> {
+            statusText.setText(text);
         });
     }
 }

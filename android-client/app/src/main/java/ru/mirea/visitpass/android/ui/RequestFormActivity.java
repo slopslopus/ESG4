@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -29,6 +28,7 @@ import ru.mirea.visitpass.android.model.UpdateRequestDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
 import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.util.RequestValidator;
 import ru.mirea.visitpass.android.util.Ui;
 
@@ -83,12 +83,9 @@ public class RequestFormActivity extends SessionAwareActivity {
                 .getStringExtra(RequestListActivity.EXTRA_REQUEST_ID);
 
         Button save = findViewById(R.id.form_save);
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        save.setOnClickListener(v -> {
                 submit();
-            }
-        });
+            });
 
         loadEmployees();
     }
@@ -106,21 +103,11 @@ public class RequestFormActivity extends SessionAwareActivity {
             return;
         }
         ApiClient.init(this).get().listEmployees(Boolean.TRUE)
-                .enqueue(new Callback<List<EmployeeResponse>>() {
+                .enqueue(new UiCallback<List<EmployeeResponse>>(
+                        RequestFormActivity.this) {
                     @Override
-                    public void onResponse(
-                            Call<List<EmployeeResponse>> call,
-                            Response<List<EmployeeResponse>> response) {
-                        if (Ui.dead(RequestFormActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(RequestFormActivity.this, error);
-                            return;
-                        }
-                        employees = response.body();
+                    protected void onOk(List<EmployeeResponse> data) {
+                        employees = data;
                         fillHosts();
                         if (editId != null) {
                             loadForEdit();
@@ -128,11 +115,7 @@ public class RequestFormActivity extends SessionAwareActivity {
                     }
 
                     @Override
-                    public void onFailure(
-                            Call<List<EmployeeResponse>> call, Throwable t) {
-                        if (Ui.dead(RequestFormActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(RequestFormActivity.this,
                                 getString(R.string.form_error_network));
                     }
@@ -155,28 +138,15 @@ public class RequestFormActivity extends SessionAwareActivity {
 
     private void loadForEdit() {
         ApiClient.init(this).get().getRequest(editId)
-                .enqueue(new Callback<RequestResponse>() {
+                .enqueue(new UiCallback<RequestResponse>(
+                        RequestFormActivity.this) {
                     @Override
-                    public void onResponse(Call<RequestResponse> call,
-                            Response<RequestResponse> response) {
-                        if (Ui.dead(RequestFormActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(RequestFormActivity.this, error);
-                            return;
-                        }
-                        fill(response.body());
+                    protected void onOk(RequestResponse body) {
+                        fill(body);
                     }
 
                     @Override
-                    public void onFailure(Call<RequestResponse> call,
-                            Throwable t) {
-                        if (Ui.dead(RequestFormActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(RequestFormActivity.this,
                                 getString(R.string.form_error_network));
                     }
@@ -345,12 +315,9 @@ public class RequestFormActivity extends SessionAwareActivity {
                 .setTitle(R.string.form_conflict_title)
                 .setMessage(R.string.form_conflict_message)
                 .setPositiveButton(android.R.string.ok,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
+                        (d, w) -> {
                                 finish();
-                            }
-                        })
+                            })
                 .show();
     }
 

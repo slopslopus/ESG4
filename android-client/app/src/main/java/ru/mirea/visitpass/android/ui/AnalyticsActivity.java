@@ -10,14 +10,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.AnalyticsResponse;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.util.Ui;
 
 public class AnalyticsActivity extends SessionAwareActivity {
@@ -55,45 +52,35 @@ public class AnalyticsActivity extends SessionAwareActivity {
             return;
         }
         ApiClient.init(this).get().analyticsSummary().enqueue(
-                new Callback<AnalyticsResponse>() {
+                new UiCallback<AnalyticsResponse>(AnalyticsActivity.this) {
                     @Override
-                    public void onResponse(Call<AnalyticsResponse> call,
-                                           Response<AnalyticsResponse> response) {
-                        if (Ui.dead(AnalyticsActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful() || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            showError(error.message);
-                            return;
-                        }
-                        render(response.body());
+                    protected void onOk(AnalyticsResponse data) {
+                        render(data);
                     }
 
                     @Override
-                    public void onFailure(Call<AnalyticsResponse> call, Throwable t) {
-                        if (Ui.dead(AnalyticsActivity.this)) {
-                            return;
-                        }
+                    protected void onApiError(ApiError error) {
+                        showError(error != null ? error.message : null);
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
                         showError(getString(R.string.analytics_error_network));
                     }
                 });
     }
 
     private void render(final AnalyticsResponse data) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                totalText.setText(String.valueOf(data.total));
-                activeText.setText(String.valueOf(data.active));
-                archivedText.setText(String.valueOf(data.archived));
-                escortText.setText(String.valueOf(data.escortCount));
-                avgText.setText(String.format(Locale.US, "%.1f",
-                        data.avgGuestCount));
-                fillEmployee(data);
-                fillMap(byStatusBox, sorted(data.byStatus), true);
-                fillMap(byRiskBox, sorted(data.byRisk), false);
-            }
+        runOnUiThread(() -> {
+            totalText.setText(String.valueOf(data.total));
+            activeText.setText(String.valueOf(data.active));
+            archivedText.setText(String.valueOf(data.archived));
+            escortText.setText(String.valueOf(data.escortCount));
+            avgText.setText(String.format(Locale.US, "%.1f",
+                    data.avgGuestCount));
+            fillEmployee(data);
+            fillMap(byStatusBox, sorted(data.byStatus), true);
+            fillMap(byRiskBox, sorted(data.byRisk), false);
         });
     }
 
@@ -170,11 +157,8 @@ public class AnalyticsActivity extends SessionAwareActivity {
     }
 
     private void showError(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                errorText.setText(text == null ? "" : text);
-            }
+        runOnUiThread(() -> {
+            errorText.setText(text == null ? "" : text);
         });
     }
 }

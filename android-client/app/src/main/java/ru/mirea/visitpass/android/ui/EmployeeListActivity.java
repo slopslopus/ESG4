@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -13,14 +12,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
 import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
-import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.ui.adapter.EmployeeAdapter;
@@ -49,13 +46,10 @@ public class EmployeeListActivity extends SessionAwareActivity
         Button create = findViewById(R.id.employees_create);
         if (isAdmin()) {
             create.setVisibility(View.VISIBLE);
-            create.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            create.setOnClickListener(v -> {
                     startActivity(new Intent(EmployeeListActivity.this,
                             EmployeeFormActivity.class));
-                }
-            });
+                });
         } else {
             create.setVisibility(View.GONE);
         }
@@ -88,12 +82,9 @@ public class EmployeeListActivity extends SessionAwareActivity
                 .setTitle(item.fullName)
                 .setMessage(action + "?")
                 .setPositiveButton(android.R.string.ok,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
+                        (d, w) -> {
                                 toggleActive(item);
-                            }
-                        })
+                            })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -105,26 +96,15 @@ public class EmployeeListActivity extends SessionAwareActivity
         Call<EmployeeResponse> call = item.active
                 ? api.disableEmployee(item.id)
                 : api.enableEmployee(item.id);
-        call.enqueue(new Callback<EmployeeResponse>() {
+        call.enqueue(new UiCallback<EmployeeResponse>(
+                EmployeeListActivity.this) {
             @Override
-            public void onResponse(Call<EmployeeResponse> call,
-                    Response<EmployeeResponse> response) {
-                if (Ui.dead(EmployeeListActivity.this)) {
-                    return;
-                }
-                if (!response.isSuccessful()) {
-                    Ui.showError(EmployeeListActivity.this,
-                            ErrorParser.parse(response));
-                    return;
-                }
+            protected void onOk(EmployeeResponse body) {
                 load();
             }
 
             @Override
-            public void onFailure(Call<EmployeeResponse> call, Throwable t) {
-                if (Ui.dead(EmployeeListActivity.this)) {
-                    return;
-                }
+            protected void onNetworkError(Throwable t) {
                 Ui.toast(EmployeeListActivity.this,
                         getString(R.string.employees_error_network));
             }
@@ -136,33 +116,20 @@ public class EmployeeListActivity extends SessionAwareActivity
             return;
         }
         api.listEmployees(null).enqueue(
-                new Callback<List<EmployeeResponse>>() {
+                new UiCallback<List<EmployeeResponse>>(
+                        EmployeeListActivity.this) {
                     @Override
-                    public void onResponse(
-                            Call<List<EmployeeResponse>> call,
-                            Response<List<EmployeeResponse>> response) {
-                        if (Ui.dead(EmployeeListActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(EmployeeListActivity.this, error);
-                            return;
-                        }
-                        adapter.setItems(response.body());
-                        if (response.body().isEmpty()) {
+                    protected void onOk(List<EmployeeResponse> data) {
+                        adapter.setItems(data);
+                        if (data.isEmpty()) {
                             Ui.toast(EmployeeListActivity.this,
-                                    getString(R.string.employees_empty_list));
+                                    getString(
+                                            R.string.employees_empty_list));
                         }
                     }
 
                     @Override
-                    public void onFailure(
-                            Call<List<EmployeeResponse>> call, Throwable t) {
-                        if (Ui.dead(EmployeeListActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(EmployeeListActivity.this,
                                 getString(R.string.employees_error_network));
                     }

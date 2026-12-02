@@ -9,16 +9,13 @@ import android.widget.Spinner;
 
 
 import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.EmployeeDto;
 import ru.mirea.visitpass.android.model.EmployeeResponse;
 import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.net.ApiClient;
-import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.util.Ui;
 
@@ -62,12 +59,9 @@ public class EmployeeFormActivity extends SessionAwareActivity {
             role.setEnabled(false);
             Ui.toast(this, getString(R.string.employees_admin_only));
         }
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        save.setOnClickListener(v -> {
                 save();
-            }
-        });
+            });
     }
 
     private void load() {
@@ -75,31 +69,16 @@ public class EmployeeFormActivity extends SessionAwareActivity {
             return;
         }
         api.getEmployee(employeeId).enqueue(
-                new Callback<EmployeeResponse>() {
+                new UiCallback<EmployeeResponse>(EmployeeFormActivity.this) {
                     @Override
-                    public void onResponse(Call<EmployeeResponse> call,
-                            Response<EmployeeResponse> response) {
-                        if (Ui.dead(EmployeeFormActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            Ui.showError(EmployeeFormActivity.this,
-                                    ErrorParser.parse(response));
-                            return;
-                        }
-                        EmployeeResponse item = response.body();
+                    protected void onOk(EmployeeResponse item) {
                         fullName.setText(item.fullName);
                         department.setText(item.department);
                         role.setSelection(indexOf(item.role));
                     }
 
                     @Override
-                    public void onFailure(Call<EmployeeResponse> call,
-                            Throwable t) {
-                        if (Ui.dead(EmployeeFormActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(EmployeeFormActivity.this,
                                 getString(R.string.employees_error_network));
                     }
@@ -121,26 +100,15 @@ public class EmployeeFormActivity extends SessionAwareActivity {
         Call<EmployeeResponse> call = employeeId == null
                 ? api.createEmployee(body)
                 : api.updateEmployee(employeeId, body);
-        call.enqueue(new Callback<EmployeeResponse>() {
+        call.enqueue(new UiCallback<EmployeeResponse>(
+                EmployeeFormActivity.this) {
             @Override
-            public void onResponse(Call<EmployeeResponse> call,
-                    Response<EmployeeResponse> response) {
-                if (Ui.dead(EmployeeFormActivity.this)) {
-                    return;
-                }
-                if (!response.isSuccessful()) {
-                    ApiError error = ErrorParser.parse(response);
-                    Ui.showError(EmployeeFormActivity.this, error);
-                    return;
-                }
+            protected void onOk(EmployeeResponse body) {
                 finish();
             }
 
             @Override
-            public void onFailure(Call<EmployeeResponse> call, Throwable t) {
-                if (Ui.dead(EmployeeFormActivity.this)) {
-                    return;
-                }
+            protected void onNetworkError(Throwable t) {
                 Ui.toast(EmployeeFormActivity.this,
                         getString(R.string.employees_error_network));
             }

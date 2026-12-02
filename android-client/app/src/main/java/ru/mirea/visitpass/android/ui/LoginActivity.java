@@ -10,9 +10,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.LoginRequest;
 import ru.mirea.visitpass.android.model.LoginResponse;
@@ -21,7 +19,6 @@ import ru.mirea.visitpass.android.model.TokenResponse;
 import ru.mirea.visitpass.android.model.UserDto;
 import ru.mirea.visitpass.android.net.ApiClient;
 import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.security.SessionManager;
 import ru.mirea.visitpass.android.security.TokenStorage;
@@ -51,12 +48,7 @@ public class LoginActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.login_password);
         errorText = findViewById(R.id.login_error);
         Button loginButton = findViewById(R.id.login_button);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                doLogin();
-            }
-        });
+        loginButton.setOnClickListener(v -> doLogin());
 
         if (getIntent().getBooleanExtra(EXTRA_RELOGIN, false)) {
             Ui.toast(this, getString(R.string.login_relogin));
@@ -65,23 +57,17 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setLoading(final boolean loading) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-                formView.setVisibility(loading ? View.GONE : View.VISIBLE);
-            }
+        runOnUiThread(() -> {
+            progress.setVisibility(loading ? View.VISIBLE : View.GONE);
+            formView.setVisibility(loading ? View.GONE : View.VISIBLE);
         });
     }
 
     private void setError(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                errorText.setText(text == null ? "" : text);
-                errorText.setVisibility(
-                        text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
-            }
+        runOnUiThread(() -> {
+            errorText.setText(text == null ? "" : text);
+            errorText.setVisibility(
+                    text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
 
@@ -101,18 +87,9 @@ public class LoginActivity extends AppCompatActivity {
         }
         setLoading(true);
         VisitPassApi api = ApiClient.init(this).get();
-        api.refresh(new RefreshRequest(refresh)).enqueue(new Callback<TokenResponse>() {
+        api.refresh(new RefreshRequest(refresh)).enqueue(new UiCallback<TokenResponse>(LoginActivity.this) {
             @Override
-            public void onResponse(Call<TokenResponse> call,
-                                   Response<TokenResponse> response) {
-                if (Ui.dead(LoginActivity.this)) {
-                    return;
-                }
-                if (!response.isSuccessful() || response.body() == null) {
-                    wipeAndShowForm();
-                    return;
-                }
-                TokenResponse tokens = response.body();
+            protected void onOk(TokenResponse tokens) {
                 SessionManager.get().setAccess(tokens.accessToken);
                 try {
                     storage.save(tokens.refreshToken);
@@ -124,10 +101,12 @@ public class LoginActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<TokenResponse> call, Throwable t) {
-                if (Ui.dead(LoginActivity.this)) {
-                    return;
-                }
+            protected void onApiError(ApiError error) {
+                wipeAndShowForm();
+            }
+
+            @Override
+            protected void onNetworkError(Throwable t) {
                 wipeAndShowForm();
             }
         });
@@ -139,17 +118,9 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void loadMe() {
-        ApiClient.init(this).get().me().enqueue(new Callback<UserDto>() {
+        ApiClient.init(this).get().me().enqueue(new UiCallback<UserDto>(LoginActivity.this) {
             @Override
-            public void onResponse(Call<UserDto> call, Response<UserDto> response) {
-                if (Ui.dead(LoginActivity.this)) {
-                    return;
-                }
-                if (!response.isSuccessful() || response.body() == null) {
-                    wipeAndShowForm();
-                    return;
-                }
-                UserDto user = response.body();
+            protected void onOk(UserDto user) {
                 SessionManager.get().setUser(user);
                 setLoading(false);
                 if (user.mustChangePassword) {
@@ -161,10 +132,12 @@ public class LoginActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<UserDto> call, Throwable t) {
-                if (Ui.dead(LoginActivity.this)) {
-                    return;
-                }
+            protected void onApiError(ApiError error) {
+                wipeAndShowForm();
+            }
+
+            @Override
+            protected void onNetworkError(Throwable t) {
                 wipeAndShowForm();
             }
         });
@@ -181,19 +154,9 @@ public class LoginActivity extends AppCompatActivity {
         setLoading(true);
         ApiClient.init(this).get()
                 .login(new LoginRequest(email, password))
-                .enqueue(new Callback<LoginResponse>() {
+                .enqueue(new UiCallback<LoginResponse>(LoginActivity.this) {
                     @Override
-                    public void onResponse(Call<LoginResponse> call,
-                                           Response<LoginResponse> response) {
-                        if (Ui.dead(LoginActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful() || response.body() == null) {
-                            setLoading(false);
-                            handleLoginError(response);
-                            return;
-                        }
-                        LoginResponse body = response.body();
+                    protected void onOk(LoginResponse body) {
                         SessionManager.get().setAccess(body.accessToken);
                         SessionManager.get().setUser(body.user);
                         try {
@@ -214,29 +177,35 @@ public class LoginActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<LoginResponse> call, Throwable t) {
-                        if (Ui.dead(LoginActivity.this)) {
+                    protected void onApiError(ApiError error) {
+                        setLoading(false);
+                        int code = error != null ? error.status : 0;
+                        if (code == 0 && error != null && error.message != null
+                                && error.message.startsWith("HTTP ")) {
+                            try {
+                                code = Integer.parseInt(error.message.substring(5).trim());
+                            } catch (NumberFormatException e) {
+                            }
+                        }
+                        if (code == 401) {
+                            setError(getString(R.string.login_error_bad_credentials));
                             return;
                         }
+                        if (code == 423) {
+                            setError(error.message != null
+                                    ? error.message : getString(R.string.login_error_locked));
+                            return;
+                        }
+                        setError(error != null && error.message != null
+                                ? error.message : getString(R.string.login_error_generic));
+                    }
+
+                    @Override
+                    protected void onNetworkError(Throwable t) {
                         setLoading(false);
                         setError(getString(R.string.login_error_network));
                     }
                 });
-    }
-
-    private void handleLoginError(Response<LoginResponse> response) {
-        ApiError error = ErrorParser.parse(response);
-        if (response.code() == 401) {
-            setError(getString(R.string.login_error_bad_credentials));
-            return;
-        }
-        if (response.code() == 423) {
-            setError(error.message != null
-                    ? error.message : getString(R.string.login_error_locked));
-            return;
-        }
-        setError(error.message != null
-                ? error.message : getString(R.string.login_error_generic));
     }
 
     private void openForcedChangePassword() {

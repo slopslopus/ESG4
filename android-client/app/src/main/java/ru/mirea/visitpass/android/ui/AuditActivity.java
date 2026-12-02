@@ -1,7 +1,6 @@
 package ru.mirea.visitpass.android.ui;
 
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -12,15 +11,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import ru.mirea.visitpass.android.net.UiCallback;
 import ru.mirea.visitpass.android.R;
 import ru.mirea.visitpass.android.model.AuditEventDto;
 import ru.mirea.visitpass.android.model.Page;
 import ru.mirea.visitpass.android.net.ApiClient;
-import ru.mirea.visitpass.android.net.ApiError;
-import ru.mirea.visitpass.android.net.ErrorParser;
 import ru.mirea.visitpass.android.net.VisitPassApi;
 import ru.mirea.visitpass.android.ui.adapter.AuditAdapter;
 import ru.mirea.visitpass.android.util.Ui;
@@ -65,31 +60,22 @@ public class AuditActivity extends SessionAwareActivity {
         list.setAdapter(adapter);
 
         findViewById(R.id.audit_search).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        page = 0;
+                v -> {
+                    page = 0;
+                    load();
+                });
+        findViewById(R.id.audit_prev).setOnClickListener(
+                v -> {
+                    if (page > 0) {
+                        page--;
                         load();
                     }
                 });
-        findViewById(R.id.audit_prev).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (page > 0) {
-                            page--;
-                            load();
-                        }
-                    }
-                });
         findViewById(R.id.audit_next).setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (page + 1 < totalPages) {
-                            page++;
-                            load();
-                        }
+                v -> {
+                    if (page + 1 < totalPages) {
+                        page++;
+                        load();
                     }
                 });
         load();
@@ -120,29 +106,14 @@ public class AuditActivity extends SessionAwareActivity {
         api.audit(q.isEmpty() ? null : q,
                 type == null || type.isEmpty() ? null : type,
                 page, PAGE_SIZE, sort, dir).enqueue(
-                new Callback<Page<AuditEventDto>>() {
+                new UiCallback<Page<AuditEventDto>>(AuditActivity.this) {
                     @Override
-                    public void onResponse(
-                            Call<Page<AuditEventDto>> call,
-                            Response<Page<AuditEventDto>> response) {
-                        if (Ui.dead(AuditActivity.this)) {
-                            return;
-                        }
-                        if (!response.isSuccessful()
-                                || response.body() == null) {
-                            ApiError error = ErrorParser.parse(response);
-                            Ui.showError(AuditActivity.this, error);
-                            return;
-                        }
-                        render(response.body());
+                    protected void onOk(Page<AuditEventDto> data) {
+                        render(data);
                     }
 
                     @Override
-                    public void onFailure(
-                            Call<Page<AuditEventDto>> call, Throwable t) {
-                        if (Ui.dead(AuditActivity.this)) {
-                            return;
-                        }
+                    protected void onNetworkError(Throwable t) {
                         Ui.toast(AuditActivity.this,
                                 getString(R.string.csv_network_error));
                     }
@@ -150,18 +121,15 @@ public class AuditActivity extends SessionAwareActivity {
     }
 
     private void render(final Page<AuditEventDto> data) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                List<AuditEventDto> content = data.content;
-                adapter.setItems(content);
-                totalPages = data.totalPages <= 0 ? 1 : data.totalPages;
-                pageText.setText(getString(R.string.users_page,
-                        page + 1, totalPages, data.totalElements));
-                if (content == null || content.isEmpty()) {
-                    Ui.toast(AuditActivity.this,
-                            getString(R.string.audit_empty));
-                }
+        runOnUiThread(() -> {
+            List<AuditEventDto> content = data.content;
+            adapter.setItems(content);
+            totalPages = data.totalPages <= 0 ? 1 : data.totalPages;
+            pageText.setText(getString(R.string.users_page,
+                    page + 1, totalPages, data.totalElements));
+            if (content == null || content.isEmpty()) {
+                Ui.toast(AuditActivity.this,
+                        getString(R.string.audit_empty));
             }
         });
     }

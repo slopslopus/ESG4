@@ -52,12 +52,7 @@ public class ChangePasswordActivity extends SessionAwareActivity {
         repeatInput = findViewById(R.id.change_repeat);
         errorText = findViewById(R.id.change_error);
         Button submit = findViewById(R.id.change_button);
-        submit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                doChange();
-            }
-        });
+        submit.setOnClickListener(v -> doChange());
     }
 
     @Override
@@ -70,23 +65,17 @@ public class ChangePasswordActivity extends SessionAwareActivity {
     }
 
     private void setLoading(final boolean loading) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-                formView.setVisibility(loading ? View.GONE : View.VISIBLE);
-            }
+        runOnUiThread(() -> {
+            progress.setVisibility(loading ? View.VISIBLE : View.GONE);
+            formView.setVisibility(loading ? View.GONE : View.VISIBLE);
         });
     }
 
     private void setError(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                errorText.setText(text == null ? "" : text);
-                errorText.setVisibility(
-                        text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
-            }
+        runOnUiThread(() -> {
+            errorText.setText(text == null ? "" : text);
+            errorText.setVisibility(
+                    text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
 
